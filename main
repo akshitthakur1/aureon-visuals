@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aureon Visuals — Where Precision Meets Prestige</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#070709',
+            surface: '#0D0E12',
+            surfaceHover: '#13151B',
+            gold: {
+              DEFAULT: '#D4AF37',
+              light: '#F3DF9B',
+              muted: 'rgba(212, 175, 55, 0.14)'
+            },
+            platinum: '#F4F4F6'
+          },
+          fontFamily: {
+            display: ['"Syne"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --mouse-x: 50vw;
+      --mouse-y: 35vh;
+    }
+
+    body {
+      background-color: #070709;
+      color: #F4F4F6;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Antimatter Subtle Radial Cursor Glow */
+    .cursor-glow {
+      background: radial-gradient(
+        600px circle at var(--mouse-x) var(--mouse-y),
+        rgba(212, 175, 55, 0.08),
+        transparent 65%
+      );
+    }
+
+    /* Subtle Architectural Grid */
+    .bg-subtle-grid {
+      background-size: 64px 64px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      mask-image: radial-gradient(ellipse 75% 55% at 50% 10%, #000 40%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 55% at 50% 10%, #000 40%, transparent 100%);
+    }
+
+    /* Champagne Gold Gradient Text */
+    .text-champagne {
+      background: linear-gradient(135deg, #F3DF9B 0%, #D4AF37 55%, #A6831E 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Clean Card Hover Border */
+    .work-card {
+      background: #0D0E12;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.45s ease;
+    }
+
+    .work-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(212, 175, 55, 0.48);
+      box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.85), 0 0 35px -10px rgba(212, 175, 55, 0.16);
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Audio EQ Bars */
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.25); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      transform-origin: bottom;
+      animation: wavePulse 0.9s ease-in-out infinite;
+    }
+    .paused .eq-bar {
+      animation-play-state: paused;
+      transform: scaleY(0.25);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #060608; }
+    ::-webkit-scrollbar-thumb { background: #1F222C; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold/30 selection:text-gold-light">
+
+  <!-- Ambient Cursor Spotlight -->
+  <div class="cursor-glow fixed inset-0 pointer-events-none z-30"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-surfaceHover border border-gold/50 text-platinum px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 backdrop-blur-xl">
+      <span class="w-2 h-2 rounded-full bg-gold"></span>
+      <span id="toast-text" class="font-mono text-xs tracking-wide">Copied to clipboard</span>
+    </div>
+  </div>
+
+  <!-- 1. MINIMAL STICKY HEADER -->
+  <header class="fixed top-0 inset-x-0 z-40 bg-obsidian/75 backdrop-blur-xl border-b border-white/[0.06]">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
+      <!-- Brand Mark: Bespoke Brushed-Gold "A" + Filmstrip Ribbon SVG -->
+      <a href="#" class="flex items-center gap-3.5 group">
+        <div class="w-10 h-10 rounded-xl bg-black border border-gold/45 flex items-center justify-center group-hover:border-gold transition-all shadow-[0_0_20px_rgba(212,175,55,0.18)] overflow-hidden p-1">
+          <svg class="w-full h-full" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="aureonGold" x1="15" y1="10" x2="105" y2="110" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FCE79C"/>
+                <stop offset="45%" stop-color="#D4AF37"/>
+                <stop offset="100%" stop-color="#8F6B14"/>
+              </linearGradient>
+              <linearGradient id="ribbonShadow" x1="20" y1="75" x2="95" y2="35" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#9C771B"/>
+                <stop offset="50%" stop-color="#F6E299"/>
+                <stop offset="100%" stop-color="#B08722"/>
+              </linearGradient>
+            </defs>
+            <!-- Back filmstrip curve behind the 'A' -->
+            <path d="M74 31 C92 31, 98 40, 91 49" stroke="url(#ribbonShadow)" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+            <!-- Classical Serif Gold 'A' -->
+            <path d="M60 14 L26 98 L19 101 L19 104 L41 104 L41 101 L34 98 L45 70 L72 70 L83 98 L75 101 L75 104 L101 104 L101 101 L94 98 L60 14 Z M48 62 L58.5 34 L69 62 L48 62 Z" fill="url(#aureonGold)"/>
+            <!-- Front sweeping 35mm filmstrip ribbon across the 'A' -->
+            <path d="M27 89 C23 73, 45 59, 71 53 C92 48, 97 39, 91 34 L94 42 C99 49, 90 59, 69 64 C44 70, 27 82, 30 95 Z" fill="url(#ribbonShadow)"/>
+            <!-- Filmstrip sprocket holes -->
+            <g fill="#070709">
+              <rect x="33" y="75" width="4.2" height="3.2" rx="0.6" transform="rotate(-32 33 75)"/>
+              <rect x="42" y="68" width="4.5" height="3.3" rx="0.6" transform="rotate(-24 42 68)"/>
+              <rect x="52" y="63" width="4.8" height="3.4" rx="0.6" transform="rotate(-17 52 63)"/>
+              <rect x="63" y="59" width="4.8" height="3.4" rx="0.6" transform="rotate(-14 63 59)"/>
+              <rect x="74" y="56" width="4.5" height="3.3" rx="0.6" transform="rotate(-18 74 56)"/>
+              <rect x="84" y="51" width="4" height="3" rx="0.6" transform="rotate(-28 84 51)"/>
+            </g>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-sans font-semibold tracking-[0.26em] text-xs sm:text-sm text-champagne uppercase leading-none">Aureon</span>
+          <span class="font-mono text-[9px] tracking-[0.38em] text-gold/80 uppercase mt-1 leading-none">Visuals</span>
+        </div>
+      </a>
+
+      <!-- Right Status Pill + CTA -->
+      <div class="flex items-center gap-3 sm:gap-5">
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-white/[0.08]">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span class="font-mono text-[11px] text-zinc-300">2 Retainer Slots Open</span>
+        </div>
+
+        <a href="#work" class="hidden md:inline-block font-mono text-xs text-zinc-400 hover:text-platinum transition-colors">Work</a>
+        <a href="#contact" class="px-4 py-2 rounded-xl bg-gold hover:bg-gold-light text-obsidian font-mono text-xs font-semibold transition-all shadow-[0_0_24px_rgba(212,175,55,0.28)]">
+          Book Edit
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. UNFORGETTABLE EDITORIAL HERO -->
+  <section class="relative pt-36 sm:pt-44 pb-16 sm:pb-24 px-5 sm:px-8 overflow-hidden">
+    <div class="absolute inset-0 bg-subtle-grid pointer-events-none"></div>
+    <div class="absolute top-24 left-1/2 -translate-x-1/2 w-[540px] h-[280px] bg-gold/[0.09] blur-[140px] rounded-full pointer-events-none"></div>
+
+    <div class="relative max-w-5xl mx-auto text-center">
+      <!-- Clean Brand Tag -->
+      <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-surface/90 border border-gold/25 mb-8">
+        <span class="w-1.5 h-1.5 rounded-full bg-gold"></span>
+        <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-gold-light">Aureon Visuals · @aureonvisuals26</span>
+      </div>
+
+      <!-- Oversized Display Headline -->
+      <h1 class="font-display font-extrabold text-4xl sm:text-6xl md:text-7xl lg:text-[82px] tracking-tight leading-[1.03] text-platinum">
+        Where Precision<br />
+        <span class="text-champagne">Meets Prestige.</span>
+      </h1>
+
+      <!-- Crisp Value Proposition -->
+      <p class="mt-6 sm:mt-8 max-w-2xl mx-auto text-base sm:text-lg text-zinc-400 font-light leading-relaxed">
+        We craft high-retention Reels &amp; Shorts, cinematic documentary-style narratives, and authoritative finance &amp; educational talking-head edits engineered to hold attention from frame one.
+      </p>
+
+      <!-- Dual Action Triggers -->
+      <div class="mt-9 sm:mt-11 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="#work" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gold hover:bg-gold-light text-obsidian font-semibold text-sm transition-all shadow-[0_0_32px_rgba(212,175,55,0.28)]">
+          Watch Selected Work
+        </a>
+        <button onclick="copyEmail()" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-surface hover:bg-surfaceHover border border-white/12 hover:border-gold/45 text-platinum font-mono text-xs tracking-wide transition-all cursor-pointer">
+          aureonvisuals26@gmail.com · Copy
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. CINEMA-GRADE STUDIO BANNER & SHOWREEL SHOWCASE -->
+  <section id="showreel" class="pb-24 sm:pb-32 px-5 sm:px-8">
+    <div class="max-w-5xl mx-auto reveal">
+      <div class="relative rounded-2xl sm:rounded-3xl bg-surface border border-white/10 hover:border-gold/45 p-2 sm:p-3 shadow-[0_30px_90px_rgba(0,0,0,0.92)] transition-colors">
+        <div class="relative aspect-video rounded-xl sm:rounded-2xl overflow-hidden bg-[#060504] flex flex-col justify-between p-5 sm:p-8 select-none">
+          <!-- Warm Backlit Studio Desk Atmosphere (Matching banner.jpeg) -->
+          <div class="absolute inset-0 bg-[radial-gradient(ellipse_65%_55%_at_50%_42%,rgba(212,175,55,0.16),rgba(12,9,5,0.94)_68%,#050506_100%)] pointer-events-none"></div>
+          <!-- Vertical Warm Amber Studio Light Bars -->
+          <div class="hidden sm:block absolute top-0 bottom-0 left-[23%] w-[2px] bg-gradient-to-b from-amber-300/70 via-gold/40 to-transparent shadow-[0_0_24px_rgba(212,175,55,0.65)] pointer-events-none"></div>
+          <div class="hidden sm:block absolute top-0 bottom-0 right-[23%] w-[2px] bg-gradient-to-b from-amber-300/60 via-gold/30 to-transparent shadow-[0_0_24px_rgba(212,175,55,0.5)] pointer-events-none"></div>
+          <!-- Subtle Desk Horizon Line -->
+          <div class="absolute inset-x-0 bottom-[18%] h-px bg-gradient-to-r from-transparent via-gold/25 to-transparent pointer-events-none"></div>
+          <div class="absolute inset-x-0 bottom-0 h-[18%] bg-gradient-to-t from-black/90 to-amber-950/15 pointer-events-none"></div>
+
+          <!-- Ambient Motion Canvas -->
+          <canvas id="showreelCanvas" class="absolute inset-0 w-full h-full opacity-55"></canvas>
+
+          <!-- Top NLE Telemetry Bar -->
+          <div class="relative z-10 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-obsidian/85 backdrop-blur-md border border-white/10">
+              <span id="rec-dot" class="w-2 h-2 rounded-full bg-gold animate-pulse"></span>
+              <span class="font-mono text-[11px] tracking-wider text-platinum uppercase">AUREON_STUDIO_BANNER.MP4</span>
+            </div>
+
+            <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-obsidian/85 backdrop-blur-md border border-white/10 font-mono text-[11px] text-zinc-400">
+              <span class="hidden sm:inline">60FPS · AE + PR</span>
+              <span class="hidden sm:inline text-white/20">|</span>
+              <span id="reel-timecode" class="text-gold-light">00:00:14:08</span>
+            </div>
+          </div>
+
+          <!-- Center Studio Banner Composition -->
+          <div class="relative z-10 my-auto grid grid-cols-1 md:grid-cols-12 items-center gap-4 px-1 sm:px-4">
+            <!-- Left Studio Pillar: IDEAS / SHOTS / EDIT / REPEAT -->
+            <div class="hidden md:flex md:col-span-3 flex-col items-start text-left pl-2">
+              <div class="font-mono text-[10px] tracking-[0.34em] leading-6 text-gold/75 uppercase">
+                <div>IDEAS</div>
+                <div>SHOTS</div>
+                <div>EDIT</div>
+                <div>REPEAT</div>
+              </div>
+              <span class="mt-2 h-px w-10 bg-gold/40"></span>
+              <div class="mt-4 px-2.5 py-1.5 rounded-lg bg-black/70 border border-gold/25 font-mono text-[9px] tracking-widest text-zinc-400 uppercase">
+                Good Edits · Better Stories
+              </div>
+            </div>
+
+            <!-- Center Aureon Visuals Emblem + EDIT | CREATE | ELEVATE -->
+            <div class="md:col-span-6 flex flex-col items-center text-center">
+              <div class="relative flex items-center justify-center">
+                <svg class="w-20 h-20 sm:w-28 sm:h-28 drop-shadow-[0_10px_28px_rgba(212,175,55,0.32)]" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="bannerAureonGold" x1="15" y1="10" x2="105" y2="110" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#FCE79C"/>
+                      <stop offset="45%" stop-color="#D4AF37"/>
+                      <stop offset="100%" stop-color="#8F6B14"/>
+                    </linearGradient>
+                    <linearGradient id="bannerRibbonShadow" x1="20" y1="75" x2="95" y2="35" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#9C771B"/>
+                      <stop offset="50%" stop-color="#F6E299"/>
+                      <stop offset="100%" stop-color="#B08722"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M74 31 C92 31, 98 40, 91 49" stroke="url(#bannerRibbonShadow)" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+                  <path d="M60 14 L26 98 L19 101 L19 104 L41 104 L41 101 L34 98 L45 70 L72 70 L83 98 L75 101 L75 104 L101 104 L101 101 L94 98 L60 14 Z M48 62 L58.5 34 L69 62 L48 62 Z" fill="url(#bannerAureonGold)"/>
+                  <path d="M27 89 C23 73, 45 59, 71 53 C92 48, 97 39, 91 34 L94 42 C99 49, 90 59, 69 64 C44 70, 27 82, 30 95 Z" fill="url(#bannerRibbonShadow)"/>
+                  <g fill="#070709">
+                    <rect x="33" y="75" width="4.2" height="3.2" rx="0.6" transform="rotate(-32 33 75)"/>
+                    <rect x="42" y="68" width="4.5" height="3.3" rx="0.6" transform="rotate(-24 42 68)"/>
+                    <rect x="52" y="63" width="4.8" height="3.4" rx="0.6" transform="rotate(-17 52 63)"/>
+                    <rect x="63" y="59" width="4.8" height="3.4" rx="0.6" transform="rotate(-14 63 59)"/>
+                    <rect x="74" y="56" width="4.5" height="3.3" rx="0.6" transform="rotate(-18 74 56)"/>
+                    <rect x="84" y="51" width="4" height="3" rx="0.6" transform="rotate(-28 84 51)"/>
+                  </g>
+                </svg>
+
+                <!-- Handwritten-Style "Stories That Move" Callout -->
+                <div class="hidden sm:block -ml-2 -mt-6 -rotate-6 text-left">
+                  <span class="block font-serif italic text-base lg:text-lg text-gold-light/90 leading-tight drop-shadow">Stories<br/>That Move</span>
+                  <span class="block mt-1 h-px w-14 bg-gradient-to-r from-gold to-transparent"></span>
+                </div>
+              </div>
+
+              <div class="mt-1 font-display font-bold text-xl sm:text-3xl tracking-[0.28em] text-champagne uppercase">
+                AUREON
+              </div>
+              <div class="mt-1 flex items-center gap-3">
+                <span class="h-px w-8 sm:w-12 bg-gradient-to-r from-transparent to-gold"></span>
+                <span class="font-mono text-[10px] sm:text-xs tracking-[0.42em] text-gold-light uppercase">VISUALS</span>
+                <span class="h-px w-8 sm:w-12 bg-gradient-to-l from-transparent to-gold"></span>
+              </div>
+
+              <div class="mt-3 sm:mt-4 font-mono text-[10px] sm:text-xs tracking-[0.3em] text-zinc-300/90 uppercase">
+                EDIT <span class="text-gold mx-1.5">|</span> CREATE <span class="text-gold mx-1.5">|</span> ELEVATE
+              </div>
+            </div>
+
+            <!-- Right Studio Pillar: FRAMES / PEOPLE / PLACES / EMOTIONS -->
+            <div class="hidden md:flex md:col-span-3 flex-col items-end text-right pr-2">
+              <div class="font-mono text-[10px] tracking-[0.32em] leading-6 text-gold/75 uppercase">
+                <div>FRAMES</div>
+                <div>PEOPLE</div>
+                <div>PLACES</div>
+                <div>EMOTIONS</div>
+              </div>
+              <span class="mt-2 h-px w-10 bg-gold/40"></span>
+              <div class="mt-4 flex flex-col gap-1 text-[9px] font-mono tracking-wider text-zinc-400 uppercase">
+                <span class="px-2 py-0.5 rounded bg-black/75 border border-white/10">Video Editing</span>
+                <span class="px-2 py-0.5 rounded bg-black/75 border border-white/10">Motion Graphics</span>
+                <span class="px-2 py-0.5 rounded bg-black/75 border border-white/10">Color Grading</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom NLE Scrubber Bar -->
+          <div class="relative z-10 flex items-center justify-between gap-4 bg-obsidian/85 backdrop-blur-md border border-white/10 rounded-xl px-4 py-2.5">
+            <button onclick="toggleShowreel()" class="flex items-center gap-2 font-mono text-[11px] text-zinc-300 hover:text-gold transition-colors cursor-pointer shrink-0">
+              <svg id="icon-pause" class="w-3.5 h-3.5 text-gold" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              <svg id="icon-play" class="w-3.5 h-3.5 text-gold hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <span id="reel-status-label" class="hidden sm:inline">Timeline Active</span>
+            </button>
+
+            <div class="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
+              <div id="reel-progress" class="h-full bg-gradient-to-r from-gold to-gold-light rounded-full w-1/3 transition-all duration-150"></div>
+            </div>
+
+            <div id="reel-visualizer" class="flex items-end gap-1 h-3.5 shrink-0">
+              <span class="w-1 h-full bg-gold rounded-full eq-bar" style="animation-delay:0.0s"></span>
+              <span class="w-1 h-full bg-gold-light rounded-full eq-bar" style="animation-delay:0.15s"></span>
+              <span class="w-1 h-full bg-gold rounded-full eq-bar" style="animation-delay:0.3s"></span>
+              <span class="w-1 h-full bg-platinum rounded-full eq-bar" style="animation-delay:0.45s"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. CURATED 4-PIECE "SELECTED WORK" SHOWCASE -->
+  <section id="work" class="py-24 sm:py-32 border-t border-white/[0.06]">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8">
+      <!-- Header + Format Filter Pills -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 reveal">
+        <div>
+          <span class="font-mono text-xs tracking-[0.22em] uppercase text-gold">Curated Vault</span>
+          <h2 class="font-display font-bold text-3xl sm:text-5xl text-platinum mt-2 tracking-tight">
+            Selected <span class="text-gold-light">Work.</span>
+          </h2>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="inline-flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-surface border border-white/[0.08] self-start">
+          <button onclick="filterWork('all')" data-filter="all" class="filter-pill active px-4 py-2 rounded-xl font-mono text-xs font-medium bg-gold text-obsidian transition-all cursor-pointer">
+            All (4)
+          </button>
+          <button onclick="filterWork('short')" data-filter="short" class="filter-pill px-4 py-2 rounded-xl font-mono text-xs font-medium text-zinc-400 hover:text-platinum transition-all cursor-pointer">
+            9:16 Reels &amp; Shorts
+          </button>
+          <button onclick="filterWork('long')" data-filter="long" class="filter-pill px-4 py-2 rounded-xl font-mono text-xs font-medium text-zinc-400 hover:text-platinum transition-all cursor-pointer">
+            16:9 Finance &amp; Edu
+          </button>
+        </div>
+      </div>
+
+      <!-- Balanced 2-Column Editorial Grid -->
+      <div id="work-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 reveal">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. BOLD CLOSING CTA SECTION -->
+  <section id="contact" class="py-28 sm:py-36 border-t border-white/[0.06] relative overflow-hidden">
+    <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[640px] h-[300px] bg-gold/[0.09] blur-[140px] rounded-full pointer-events-none"></div>
+
+    <div class="relative max-w-4xl mx-auto px-5 sm:px-8 text-center reveal">
+      <span class="font-mono text-xs tracking-[0.25em] uppercase text-gold">Limited Retainer Availability</span>
+
+      <h2 class="font-display font-extrabold text-4xl sm:text-6xl lg:text-[70px] tracking-tight text-platinum mt-4 leading-[1.02]">
+        Ready to <span class="text-champagne">Stand Out?</span>
+      </h2>
+
+      <p class="mt-5 text-base sm:text-lg text-zinc-400 max-w-xl mx-auto font-light">
+        Drop us your channel link or raw footage concept. Akshit &amp; Ankit respond within a few hours.
+      </p>
+
+      <!-- Action Buttons: One-Click Copy Email + Direct Instagram DM -->
+      <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <button onclick="copyEmail()" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-gold hover:bg-gold-light text-obsidian font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-3 shadow-[0_0_35px_rgba(212,175,55,0.3)] active:scale-[0.98] cursor-pointer">
+          <span class="font-mono">aureonvisuals26@gmail.com</span>
+          <span class="px-2 py-0.5 rounded bg-obsidian/15 font-mono text-xs uppercase">Copy</span>
+        </button>
+
+        <a href="https://instagram.com/aureonvisuals26" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-surface hover:bg-surfaceHover border border-white/12 hover:border-gold/50 text-platinum font-semibold text-sm sm:text-base transition-all flex items-center justify-center gap-2.5">
+          <span>DM @aureonvisuals26</span>
+          <span class="font-mono text-gold">↗</span>
+        </a>
+      </div>
+
+      <!-- Minimal Footer Line -->
+      <footer class="mt-24 pt-8 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3 font-mono text-[11px] text-zinc-500">
+        <span>© 2026 AUREON VISUALS</span>
+        <span class="text-gold/80">WHERE PRECISION MEETS PRESTIGE</span>
+        <span>AKSHIT &amp; ANKIT</span>
+      </footer>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE VIDEO LIGHTBOX MODAL -->
+  <div id="lightbox" onclick="if(event.target === this) closeLightbox()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-obsidian/90 backdrop-blur-xl">
+    <div class="w-full max-w-3xl bg-surface border border-white/15 rounded-3xl overflow-hidden shadow-2xl">
+      <!-- Modal Top Header -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <span id="lb-format" class="px-2.5 py-1 rounded-md bg-gold/15 border border-gold/40 font-mono text-[11px] text-gold-light">9:16</span>
+          <h3 id="lb-title" class="font-display font-bold text-lg sm:text-xl text-platinum tracking-tight">Title</h3>
+        </div>
+        <button onclick="closeLightbox()" class="w-9 h-9 rounded-xl bg-white/[0.06] hover:bg-white/[0.15] text-zinc-300 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <!-- Modal Preview Screen -->
+      <div class="p-6">
+        <div id="lb-player-frame" class="relative aspect-video rounded-2xl overflow-hidden bg-[#040406] border border-white/10 flex flex-col justify-between p-5">
+          <!-- Direct Google Drive File Preview Iframe (Shown when driveFileId is set) -->
+          <iframe id="lb-drive-iframe" class="hidden absolute inset-0 w-full h-full border-0 z-20" allow="autoplay; fullscreen" allowfullscreen></iframe>
+
+          <!-- Fallback Motion Preview Canvas (Shown until individual driveFileId is added) -->
+          <canvas id="lightboxCanvas" class="absolute inset-0 w-full h-full"></canvas>
+          <div id="lb-overlay-hud" class="relative z-10 flex flex-col justify-between h-full">
+            <div class="flex items-center justify-between font-mono text-[11px]">
+              <span class="px-2.5 py-1 rounded bg-obsidian/80 text-zinc-300 border border-white/10">60FPS STUDIO PREVIEW</span>
+              <span id="lb-metric" class="px-3 py-1 rounded bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-semibold">1.4M Views</span>
+            </div>
+
+            <div class="my-auto text-center">
+              <div id="lb-hook" class="inline-block px-5 py-2.5 rounded-xl bg-obsidian/85 border border-gold/40 font-sans font-bold tracking-wide text-base sm:text-xl text-platinum">
+                "HOOK TEXT"
+              </div>
+              <div class="mt-3">
+                <a href="https://drive.google.com/drive/folders/12z71H2TzdYrDctWqV7w_JXoGr7SEAAaN" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gold/20 hover:bg-gold hover:text-obsidian border border-gold/50 font-mono text-[11px] text-gold-light transition-all">
+                  <span>Stream Raw File in Drive Vault</span>
+                  <span>↗</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between font-mono text-[11px] text-zinc-400">
+              <span id="lb-stack">After Effects · Premiere Pro</span>
+              <span id="lb-duration">00:54</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Concise 1-Line Breakdown + CTA -->
+        <div class="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p id="lb-summary" class="text-sm text-zinc-300 leading-relaxed max-w-xl"></p>
+          <button onclick="closeLightbox(); copyEmail();" class="shrink-0 px-5 py-3 rounded-xl bg-gold hover:bg-gold-light text-obsidian font-bold text-xs uppercase tracking-wider cursor-pointer">
+            Want This Style? Copy Email
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. Curated 6-Piece Portfolio Dataset Wired Directly to Your Google Drive Files
+    const DRIVE_FOLDER_URL = 'https://drive.google.com/drive/folders/12z71H2TzdYrDctWqV7w_JXoGr7SEAAaN';
+
+    const workItems = [
+      {
+        id: 1,
+        type: 'short',
+        aspectLabel: 'DOCUMENTARY · 01',
+        title: 'Documentary Style Edit I',
+        metric: 'Drive Preview · 60FPS',
+        hook: 'CINEMATIC STORYTELLING & PACING',
+        duration: '00:52',
+        stack: 'After Effects · Sound Design · Grade',
+        summary: 'Narrative documentary-style edit crafted with atmospheric sound design, archival motion, and sharp visual pacing.',
+        driveFileId: '1bPiIB8db1Z1WQximO2xbVXwlOK-RV5Kr',
+        waveStyle: 'bars'
+      },
+      {
+        id: 2,
+        type: 'short',
+        aspectLabel: 'DOCUMENTARY · 02',
+        title: 'Documentary Style Edit II',
+        metric: 'Drive Preview · 60FPS',
+        hook: 'IMMERSIVE VISUAL NARRATIVE',
+        duration: '00:46',
+        stack: 'After Effects · Motion Overlays · SFX',
+        summary: 'High-retention documentary edit blending custom map/text callouts, rhythmic cuts, and layered foley SFX.',
+        driveFileId: '1VgdGQuHYBIvAaNFjR1gZ_bXE79LPSmeP',
+        waveStyle: 'pulse'
+      },
+      {
+        id: 3,
+        type: 'short',
+        aspectLabel: '2D ANIMATION · 03',
+        title: '2D Animation — Fitness',
+        metric: 'Drive Preview · 60FPS',
+        hook: 'DYNAMIC 2D MOTION GRAPHICS',
+        duration: '00:58',
+        stack: 'After Effects · 2D Motion · SFX',
+        summary: 'Custom 2D animated fitness explainer featuring smooth character/icon rigging, kinetic typography, and punchy audio.',
+        driveFileId: '1YjmiivHorQpX2imBWkZ4ytpmaToWlMzk',
+        waveStyle: 'bars'
+      },
+      {
+        id: 4,
+        type: 'long',
+        aspectLabel: 'SHOWCASE · 04',
+        title: 'High-Retention Motion Edit',
+        metric: 'Drive Preview · 60FPS',
+        hook: 'PRECISION MOTION STORYTELLING',
+        duration: '12:40',
+        stack: 'After Effects · Data Motion · DaVinci',
+        summary: 'Precision-paced visual breakdown enhanced with animated graphics, callout cards, and subtle ambient transitions.',
+        driveFileId: '10jxcv2PfRcSM82VZJIK6aGTqsTyfUEYw',
+        waveStyle: 'chart'
+      },
+      {
+        id: 5,
+        type: 'long',
+        aspectLabel: 'TALKING HEAD · 01',
+        title: 'Talking Head Edit I',
+        metric: 'Drive Preview · 60FPS',
+        hook: 'AUTHORITATIVE VISUAL CLARITY',
+        duration: '14:15',
+        stack: 'After Effects · UI Motion · Sound Design',
+        summary: 'Clean talking-head pacing enhanced with custom motion graphics, B-roll anchors, and crisp vocal mastering.',
+        driveFileId: '1AwApvOBzzY28QB7RPjA6M6xl1ic16Yt_',
+        waveStyle: 'grid'
+      },
+      {
+        id: 6,
+        type: 'long',
+        aspectLabel: 'TALKING HEAD · 02',
+        title: 'Talking Head Edit II',
+        metric: 'Drive Preview · 60FPS',
+        hook: 'WHERE PRECISION MEETS PRESTIGE',
+        duration: '10:30',
+        stack: 'After Effects · Full Post-Production',
+        summary: 'End-to-end talking-head post-production blending dynamic zoom cuts, bespoke title cards, and theatrical sound design.',
+        driveFileId: '1WC947Re1yuIRAaQKIIBi16qA2yZKEyAf',
+        waveStyle: 'chart'
+      }
+    ];
+
+    let cardAnimations = [];
+
+    // 2. Render Uniform, Symmetrical Work Cards with Direct Google Drive Video Players
+    function renderWork(filter = 'all') {
+      const grid = document.getElementById('work-grid');
+      const items = filter === 'all' ? workItems : workItems.filter(i => i.type === filter);
+
+      grid.innerHTML = items.map(item => `
+        <article class="work-card rounded-3xl overflow-hidden group flex flex-col">
+          <!-- Top Card Telemetry Header -->
+          <div class="px-5 py-3.5 bg-obsidian/90 border-b border-white/[0.06] flex items-center justify-between gap-2">
+            <span class="px-2.5 py-1 rounded-md bg-gold/15 border border-gold/35 font-mono text-[10px] tracking-wider text-gold-light">
+              ${item.aspectLabel}
+            </span>
+            <span class="font-mono text-[10px] text-zinc-400 truncate">
+              ${item.stack}
+            </span>
+          </div>
+
+          <!-- Embedded Google Drive Live Video Player -->
+          <div class="relative aspect-video w-full bg-[#040406] overflow-hidden border-b border-white/[0.06]">
+            <iframe
+              src="https://drive.google.com/file/d/${item.driveFileId}/preview"
+              title="${item.title}"
+              class="w-full h-full border-0"
+              allow="autoplay; fullscreen"
+              allowfullscreen
+              loading="lazy">
+            </iframe>
+          </div>
+
+          <!-- Clean Card Footer with Expandable Cinema Lightbox Trigger -->
+          <div class="p-5 sm:p-6 flex items-center justify-between gap-4 bg-surface">
+            <div class="min-w-0">
+              <h3 class="font-display font-bold text-base sm:text-lg tracking-tight text-platinum group-hover:text-gold-light transition-colors truncate">
+                ${item.title}
+              </h3>
+              <p class="font-mono text-[11px] text-zinc-400 mt-1 truncate">${item.hook}</p>
+            </div>
+            <button onclick="openLightbox(${item.id})" class="shrink-0 px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-gold hover:text-obsidian border border-white/10 hover:border-gold font-mono text-xs text-gold-light transition-all cursor-pointer">
+              Expand ↗
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // 3. Filter Pills Handler
+    function filterWork(category) {
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        if (pill.dataset.filter === category) {
+          pill.classList.add('bg-gold', 'text-obsidian');
+          pill.classList.remove('text-zinc-400');
+        } else {
+          pill.classList.remove('bg-gold', 'text-obsidian');
+          pill.classList.add('text-zinc-400');
+        }
+      });
+      renderWork(category);
+    }
+
+    // 4. Interactive Showreel Cinema Player
+    let isReelPlaying = true;
+    let reelFrame = 0;
+
+    function toggleShowreel() {
+      isReelPlaying = !isReelPlaying;
+      const pauseIcon = document.getElementById('icon-pause');
+      const playIcon = document.getElementById('icon-play');
+      const label = document.getElementById('reel-status-label');
+      const viz = document.getElementById('reel-visualizer');
+      const dot = document.getElementById('rec-dot');
+
+      if (isReelPlaying) {
+        pauseIcon.classList.remove('hidden');
+        playIcon.classList.add('hidden');
+        label.innerText = 'Playing Kinetic Preview · Click to Pause';
+        viz.classList.remove('paused');
+        dot.classList.add('animate-pulse');
+      } else {
+        pauseIcon.classList.add('hidden');
+        playIcon.classList.remove('hidden');
+        label.innerText = 'Preview Paused · Click to Resume';
+        viz.classList.add('paused');
+        dot.classList.remove('animate-pulse');
+      }
+    }
+
+    function initShowreelCanvas() {
+      const canvas = document.getElementById('showreelCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function loop() {
+        if (isReelPlaying) {
+          reelFrame++;
+          const w = canvas.width;
+          const h = canvas.height;
+          ctx.clearRect(0, 0, w, h);
+
+          // Subtle geometric horizon grid
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+          ctx.lineWidth = 1;
+          const spacing = 48;
+          const offset = (reelFrame * 0.5) % spacing;
+          for (let x = offset; x < w; x += spacing) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, h);
+            ctx.stroke();
+          }
+
+          // Dual Champagne Gold Kinetic Splines
+          for (let layer = 0; layer < 2; layer++) {
+            ctx.beginPath();
+            ctx.strokeStyle = layer === 0 ? 'rgba(212, 175, 55, 0.6)' : 'rgba(243, 223, 155, 0.24)';
+            ctx.lineWidth = layer === 0 ? 2.2 : 1.2;
+            for (let x = 0; x <= w; x += 10) {
+              const y = h * 0.5 +
+                Math.sin(x * 0.007 + reelFrame * 0.03 + layer * 1.6) * (42 + layer * 18) +
+                Math.cos(x * 0.016 - reelFrame * 0.02) * 16;
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+
+          // Floating precision keyframe diamonds
+          for (let i = 0; i < 10; i++) {
+            const px = (i * 173 + reelFrame * 0.9) % w;
+            const py = h * 0.5 + Math.sin(reelFrame * 0.025 + i * 1.1) * (h * 0.28);
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(212, 175, 55, 0.75)' : 'rgba(244, 244, 246, 0.25)';
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(Math.PI / 4);
+            ctx.fillRect(-2.5, -2.5, 5, 5);
+            ctx.restore();
+          }
+
+          // Update Timecode & Scrubber Progress
+          const totalFrames = reelFrame % (60 * 84);
+          const progressPct = ((totalFrames / (60 * 84)) * 100).toFixed(1);
+          const bar = document.getElementById('reel-progress');
+          if (bar) bar.style.width = `${Math.max(8, progressPct)}%`;
+
+          if (reelFrame % 3 === 0) {
+            const tc = document.getElementById('reel-timecode');
+            if (tc) {
+              const secs = Math.floor(totalFrames / 60);
+              const f = String(totalFrames % 60).padStart(2, '0');
+              const m = String(Math.floor(secs / 60)).padStart(2, '0');
+              const s = String(secs % 60).padStart(2, '0');
+              tc.innerText = `00:${m}:${s}:${f}`;
+            }
+          }
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    // 4. Mini Motion-Graphics Previews on Portfolio Cards
+    function initCardCanvases() {
+      cardAnimations.forEach(id => cancelAnimationFrame(id));
+      cardAnimations = [];
+
+      document.querySelectorAll('.card-motion-canvas').forEach((canvas, idx) => {
+        const ctx = canvas.getContext('2d');
+        const style = canvas.dataset.style;
+        let t = idx * 40;
+
+        function sizeCanvas() {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          canvas.width = rect.width;
+          canvas.height = rect.height;
+        }
+        sizeCanvas();
+
+        function draw() {
+          t++;
+          const w = canvas.width;
+          const h = canvas.height;
+          ctx.clearRect(0, 0, w, h);
+
+          // Subtle radial gold glow
+          const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, 10, w * 0.5, h * 0.45, Math.max(w, h) * 0.65);
+          grad.addColorStop(0, 'rgba(212, 175, 55, 0.17)');
+          grad.addColorStop(1, 'rgba(6, 6, 8, 0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          if (style === 'chart') {
+            // Animated Finance Trajectory Curve
+            ctx.beginPath();
+            ctx.strokeStyle = '#D4AF37';
+            ctx.lineWidth = 2.5;
+            for (let x = 20; x < w - 20; x += 8) {
+              const norm = (x - 20) / (w - 40);
+              const y = h * 0.78 - Math.pow(norm, 1.7) * (h * 0.52) + Math.sin(x * 0.04 + t * 0.04) * 8;
+              if (x === 20) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          } else if (style === 'bars') {
+            // Kinetic Vertical Rhythm Bars
+            const count = 14;
+            const barW = (w - 60) / count;
+            for (let i = 0; i < count; i++) {
+              const barH = (Math.sin(t * 0.06 + i * 0.6) * 0.5 + 0.5) * (h * 0.35) + 12;
+              ctx.fillStyle = i % 3 === 0 ? 'rgba(212, 175, 55, 0.38)' : 'rgba(255, 255, 255, 0.08)';
+              ctx.fillRect(30 + i * barW, h * 0.5 - barH / 2, barW * 0.55, barH);
+            }
+          } else {
+            // Geometric Pulse & Wireframe Grid
+            ctx.strokeStyle = 'rgba(212, 175, 55, 0.32)';
+            ctx.lineWidth = 1.5;
+            const radius = 32 + Math.sin(t * 0.04) * 14;
+            ctx.beginPath();
+            ctx.arc(w * 0.5, h * 0.5, radius, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(w * 0.5, h * 0.5, radius * 1.65, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+            ctx.stroke();
+          }
+
+          const animId = requestAnimationFrame(draw);
+          cardAnimations.push(animId);
+        }
+        draw();
+      });
+    }
+
+    // 5. Video Lightbox Modal (Supports Direct Google Drive File Embeds)
+    let lbAnimId = null;
+
+    function openLightbox(id) {
+      const item = workItems.find(w => w.id === id);
+      if (!item) return;
+
+      document.getElementById('lb-format').innerText = item.aspectLabel;
+      document.getElementById('lb-title').innerText = item.title;
+      document.getElementById('lb-metric').innerText = item.metric;
+      document.getElementById('lb-hook').innerText = `"${item.hook}"`;
+      document.getElementById('lb-stack').innerText = item.stack;
+      document.getElementById('lb-duration').innerText = item.duration;
+      document.getElementById('lb-summary').innerText = item.summary;
+
+      const modal = document.getElementById('lightbox');
+      const driveIframe = document.getElementById('lb-drive-iframe');
+      const overlayHud = document.getElementById('lb-overlay-hud');
+      const canvas = document.getElementById('lightboxCanvas');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (lbAnimId) cancelAnimationFrame(lbAnimId);
+
+      // If an individual Google Drive file ID is supplied, stream it directly
+      if (item.driveFileId && item.driveFileId.trim() !== '') {
+        driveIframe.src = `https://drive.google.com/file/d/${item.driveFileId.trim()}/preview`;
+        driveIframe.classList.remove('hidden');
+        overlayHud.classList.add('hidden');
+        canvas.classList.add('hidden');
+        return;
+      }
+
+      // Otherwise show interactive motion preview + direct Drive vault trigger
+      driveIframe.src = '';
+      driveIframe.classList.add('hidden');
+      overlayHud.classList.remove('hidden');
+      canvas.classList.remove('hidden');
+
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      let frame = 0;
+
+      function renderLb() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.5)';
+        ctx.lineWidth = 2;
+        for (let x = 0; x <= canvas.width; x += 10) {
+          const y = canvas.height * 0.5 + Math.sin(x * 0.01 + frame * 0.04) * 36;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        lbAnimId = requestAnimationFrame(renderLb);
+      }
+      renderLb();
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightbox');
+      const driveIframe = document.getElementById('lb-drive-iframe');
+      driveIframe.src = '';
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (lbAnimId) cancelAnimationFrame(lbAnimId);
+    }
+
+    // 6. One-Click Clipboard Copy + Toast
+    function copyEmail() {
+      const input = document.createElement('input');
+      input.value = 'aureonvisuals26@gmail.com';
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      document.body.removeChild(input);
+
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').innerText = 'Copied aureonvisuals26@gmail.com';
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    // 8. Cursor Glow Tracking
+    document.addEventListener('mousemove', (e) => {
+      document.documentElement.style.setProperty('--mouse-x', `${e.clientX}px`);
+      document.documentElement.style.setProperty('--mouse-y', `${e.clientY}px`);
+    });
+
+    // 9. Smooth Scroll Reveal
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    window.onload = () => {
+      initShowreelCanvas();
+      renderWork('all');
+      document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+    };
+  </script>
+</body>
+</html>
