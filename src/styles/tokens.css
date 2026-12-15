@@ -1,0 +1,68 @@
+:root {
+  /* Core Aureon Visuals Brand Palette (Mandatory) */
+  --color-background: #070709;
+  --color-surface: #0d0e12;
+  --color-surface-elevated: #13151b;
+  --color-accent: #d4af37;
+  --color-accent-light: #f3df9b;
+  --color-text: #f4f4f6;
+
+  /* Muted Platinum & Neutral Scale */
+  --color-text-secondary: #a1a4b0;
+  --color-text-muted: #707380;
+  --color-text-dim: #464954;
+
+  /* Hairline Borders */
+  --border-subtle: rgba(244, 244, 246, 0.1);
+  --border-medium: rgba(244, 244, 246, 0.2);
+  --border-gold: rgba(212, 175, 55, 0.3);
+  --border-gold-strong: rgba(212, 175, 55, 0.65);
+
+  /* Typography Families */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Fluid Type Scale */
+  --text-hero: clamp(3rem, 7.6vw, 8.75rem);
+  --text-work-display: clamp(3.35rem, 11vw, 11.75rem);
+  --text-section: clamp(2.5rem, 6.2vw, 7.5rem);
+  --text-statement: clamp(2rem, 4.3vw, 4.5rem);
+  --text-contact: clamp(2.75rem, 7vw, 7.25rem);
+  --text-service: clamp(1.5rem, 2.5vw, 2.5rem);
+  --text-project-title: clamp(1.375rem, 2vw, 2rem);
+  --text-subhead: clamp(1.0625rem, 1.35vw, 1.3125rem);
+  --text-body: clamp(0.95rem, 1.05vw, 1.0625rem);
+  --text-meta: 0.75rem;
+
+  /* Tracking & Leading */
+  --tracking-display: -0.025em;
+  --tracking-sans: -0.02em;
+  --tracking-mono: 0.08em;
+  --leading-display: 0.9;
+  --leading-statement: 1.04;
+  --leading-body: 1.55;
+
+  /* Layout & Spacing */
+  --container-max: 1680px;
+  --gutter-x: clamp(20px, 4vw, 72px);
+  --section-space: clamp(88px, 11vw, 168px);
+  --grid-gutter: clamp(16px, 2.2vw, 36px);
+
+  /* Animation Choreography */
+  --duration-micro: 0.2s;
+  --duration-hover: 0.35s;
+  --duration-reveal: 0.9s;
+  --duration-media: 1.2s;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Z-Index Layers */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-nav: 50;
+  --z-mobile-menu: 70;
+  --z-modal: 90;
+  --z-cursor: 95;
+  --z-preloader: 100;
+}

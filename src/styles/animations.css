@@ -1,0 +1,112 @@
+/* Overflow Masking for SplitText & Line Reveals */
+.split-mask {
+  overflow: hidden;
+  display: block;
+}
+
+.split-mask-inline {
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: bottom;
+}
+
+/* Hover text displacement & underline */
+.editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--color-text);
+  transition: color var(--duration-hover) var(--ease-out);
+}
+
+.editorial-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background-color: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform var(--duration-hover) var(--ease-out);
+}
+
+.editorial-link:hover,
+.editorial-link:focus-visible {
+  color: var(--color-accent-light);
+}
+
+.editorial-link:hover::after,
+.editorial-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Marquee Track */
+@keyframes aureon-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: aureon-marquee 34s linear infinite;
+  will-change: transform;
+}
+
+.marquee-paused .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) {
+  .marquee-shell:hover .marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+/* Accordion smooth height */
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.42s var(--ease-out);
+}
+
+.accordion-panel[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+
+.accordion-inner {
+  overflow: hidden;
+}
+
+/* Subtle obsidian tonal texture (GPU-friendly) */
+.film-grain {
+  background-image: linear-gradient(
+    135deg,
+    rgba(244, 244, 246, 0.018) 25%,
+    transparent 25%,
+    transparent 50%,
+    rgba(244, 244, 246, 0.018) 50%,
+    rgba(244, 244, 246, 0.018) 75%,
+    transparent 75%
+  );
+  background-size: 4px 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+
+  .editorial-link::after,
+  .accordion-panel {
+    transition: none;
+  }
+}
