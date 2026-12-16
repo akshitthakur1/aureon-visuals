@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from './lib/gsap';
 import { PORTFOLIO_PROJECTS, type PortfolioProject } from './data/projects';
 import { SmoothScroll } from './components/motion/SmoothScroll';
+import { BackgroundMusicProvider, useBackgroundMusic } from './components/motion/BackgroundMusic';
 import { Preloader } from './components/motion/Preloader';
 import { CustomCursor } from './components/motion/CustomCursor';
 import { Navbar } from './components/layout/Navbar';
@@ -18,7 +19,7 @@ import { ProjectViewer } from './components/portfolio/ProjectViewer';
 
 const OBSERVED_SECTIONS = ['studio', 'work', 'showreel', 'services', 'process', 'contact'];
 
-export default function App() {
+function AppContent() {
   const [revealReady, setRevealReady] = useState(false);
   const [loaderDone, setLoaderDone] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -27,6 +28,21 @@ export default function App() {
 
   const mobileTriggerRef = useRef<HTMLButtonElement | null>(null);
   const viewerReturnFocusRef = useRef<HTMLElement | null>(null);
+  const wasViewerOpenRef = useRef(false);
+
+  const { pauseForVideo, resumeFromVideo } = useBackgroundMusic();
+
+  // Pause background music while watching any project inside ProjectViewer
+  useEffect(() => {
+    const isOpen = Boolean(selectedProject);
+    if (isOpen && !wasViewerOpenRef.current) {
+      wasViewerOpenRef.current = true;
+      pauseForVideo();
+    } else if (!isOpen && wasViewerOpenRef.current) {
+      wasViewerOpenRef.current = false;
+      resumeFromVideo();
+    }
+  }, [selectedProject, pauseForVideo, resumeFromVideo]);
 
   const handleRevealStart = useCallback(() => {
     setRevealReady(true);
@@ -122,5 +138,13 @@ export default function App() {
         returnFocusTo={viewerReturnFocusRef}
       />
     </SmoothScroll>
+  );
+}
+
+export default function App() {
+  return (
+    <BackgroundMusicProvider>
+      <AppContent />
+    </BackgroundMusicProvider>
   );
 }

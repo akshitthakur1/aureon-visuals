@@ -44,6 +44,35 @@ test.describe('Aureon Visuals Redesign Verification', () => {
       }),
     );
 
+    // Stub YouTube IFrame API in automated offline tests to verify music sync behavior
+    await page.route('https://www.youtube.com/iframe_api', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/javascript',
+        body: `
+          window.YT = {
+            PlayerState: { ENDED: 0, PLAYING: 1, PAUSED: 2 },
+            Player: function(_el, opts) {
+              var api = {
+                playVideo: function() {},
+                pauseVideo: function() {},
+                setVolume: function() {},
+                seekTo: function() {},
+                destroy: function() {}
+              };
+              setTimeout(function() {
+                if (opts && opts.events && opts.events.onReady) {
+                  opts.events.onReady({ target: api });
+                }
+              }, 20);
+              return api;
+            }
+          };
+          if (window.onYouTubeIframeAPIReady) window.onYouTubeIframeAPIReady();
+        `,
+      }),
+    );
+
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -115,8 +144,16 @@ test.describe('Aureon Visuals Redesign Verification', () => {
     await page.getByRole('button', { name: /All Work\s*\(6\)/i }).click();
     await expect(cards).toHaveCount(6);
 
-    // Project viewer open, Drive link check, Next control, Escape close
+    // Background music toggle + auto-pause/resume sync with Project Viewer
+    const soundBtn = page.getByRole('button', { name: /background music/i });
+    await expect(soundBtn).toHaveAttribute('aria-pressed', 'false');
+    await soundBtn.click();
+    await expect(soundBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(soundBtn).toContainText('Sound · On');
+
+    // Project viewer open, Drive link check, Next control, Escape close (music auto-pauses & resumes)
     await page.getByRole('button', { name: /Play Documentary Style Edit I \(/i }).click();
+    await expect(soundBtn).toContainText('Sound · Paused');
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('link', { name: /Open in Google Drive/i })).toHaveAttribute(
@@ -127,6 +164,7 @@ test.describe('Aureon Visuals Redesign Verification', () => {
     await expect(dialog.getByRole('heading', { name: 'Documentary Style Edit II' })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
+    await expect(soundBtn).toContainText('Sound · On');
 
     // Services row expansion
     const motionBtn = page.getByRole('button', { name: /03 \/ 05.*Motion Graphics/i });

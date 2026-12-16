@@ -124,7 +124,7 @@ export function Hero({ revealReady }: HeroProps) {
       aria-label="Aureon Visuals introduction"
       className="relative bg-[#070709] min-h-[100svh] lg:h-[168svh]"
     >
-      <div className="lg:sticky lg:top-0 min-h-[100svh] lg:h-[100svh] flex flex-col justify-between overflow-hidden px-5 sm:px-8 pt-24 pb-8 sm:pb-12">
+      <div className="lg:sticky lg:top-0 min-h-[100svh] lg:h-[100svh] flex flex-col justify-between overflow-hidden px-5 sm:px-8 pt-24 pb-20 sm:pb-22">
         <HeroStarfield progressRef={progressRef} />
 
         {/* Empty top spacer keeping Studio Finity's open upper sky */}

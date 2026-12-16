@@ -56,7 +56,7 @@ export function Footer() {
   return (
     <footer
       ref={footerRef}
-      className="relative bg-[#070709] border-t border-[var(--border-subtle)] pt-16 sm:pt-24 pb-8 sm:pb-12 overflow-hidden"
+      className="relative bg-[#070709] border-t border-[var(--border-subtle)] pt-16 sm:pt-24 pb-20 sm:pb-20 overflow-hidden"
     >
       <div className="aureon-container">
         {/* Studio Finity-inspired 2-column sculptural composition */}

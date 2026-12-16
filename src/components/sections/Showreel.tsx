@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Play, X } from 'lucide-react';
 import { gsap, useGSAP } from '../../lib/gsap';
 import {
@@ -9,6 +9,7 @@ import {
   type PortfolioProject,
 } from '../../data/projects';
 import { MagneticButton } from '../motion/MagneticButton';
+import { useBackgroundMusic } from '../motion/BackgroundMusic';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 interface ShowreelProps {
@@ -21,7 +22,19 @@ export function Showreel({ onOpenProject }: ShowreelProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [embedActive, setEmbedActive] = useState(false);
+  const wasEmbedActiveRef = useRef(false);
+  const { pauseForVideo, resumeFromVideo } = useBackgroundMusic();
   const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (embedActive && !wasEmbedActiveRef.current) {
+      wasEmbedActiveRef.current = true;
+      pauseForVideo();
+    } else if (!embedActive && wasEmbedActiveRef.current) {
+      wasEmbedActiveRef.current = false;
+      resumeFromVideo();
+    }
+  }, [embedActive, pauseForVideo, resumeFromVideo]);
 
   useGSAP(
     () => {
