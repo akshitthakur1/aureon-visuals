@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { type PortfolioProject } from '../../data/projects';
-import { renderProjectArtworkCanvas } from '../../lib/posterArtwork';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 interface SelectedWorkGlobeProps {
@@ -11,8 +10,6 @@ interface SelectedWorkGlobeProps {
 
 interface CardMeshMeta {
   project: PortfolioProject;
-  baseTheta: number;
-  basePhi: number;
   mesh: THREE.Mesh;
 }
 
@@ -28,8 +25,7 @@ function checkWebGLSupport(): boolean {
 
 /**
  * Interactive Three.js 3D orbiting showcase stage directly inspired by Studio Finity's
- * Selected Work sphere. Preserves 9:16 and 16:9 proportions, supports drag-to-spin,
- * hover highlighting, and click-to-open Theater Viewer.
+ * Selected Work sphere. Uses each project's authentic video thumbnail and true aspect ratio.
  */
 export function SelectedWorkGlobe({ projects, onSelectProject }: SelectedWorkGlobeProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -78,12 +74,13 @@ export function SelectedWorkGlobe({ projects, onSelectProject }: SelectedWorkGlo
     const orbitGroup = new THREE.Group();
     scene.add(orbitGroup);
 
-    const textures: THREE.CanvasTexture[] = [];
+    const loader = new THREE.TextureLoader();
+    const textures: THREE.Texture[] = [];
     const geometries: THREE.BufferGeometry[] = [];
     const materials: THREE.Material[] = [];
     const cards: CardMeshMeta[] = [];
 
-    // Rounded-rectangle alpha mask so every card has refined editorial corners
+    // Rounded-rectangle alpha mask for editorial card corners
     const alphaCanvas = document.createElement('canvas');
     alphaCanvas.width = 256;
     alphaCanvas.height = 256;
@@ -109,21 +106,19 @@ export function SelectedWorkGlobe({ projects, onSelectProject }: SelectedWorkGlo
     const alphaTex = new THREE.CanvasTexture(alphaCanvas);
     textures.push(alphaTex);
 
-    const orbitRadius = window.innerWidth < 768 ? 2.75 : 3.45;
+    const orbitRadius = window.innerWidth < 768 ? 2.75 : 3.55;
     const total = projects.length;
 
     projects.forEach((project, idx) => {
-      const artCanvas = renderProjectArtworkCanvas(project, 0.7);
-      const tex = new THREE.CanvasTexture(artCanvas);
+      const tex = loader.load(project.posterSrc);
       tex.colorSpace = THREE.SRGBColorSpace;
       textures.push(tex);
 
-      const isVertical = project.format === '9:16';
-      const w = isVertical ? 1.52 : 2.52;
-      const h = isVertical ? 2.7 : 1.42;
+      const isVertical = project.orientation === 'portrait';
+      const w = isVertical ? 1.52 : 2.56;
+      const h = isVertical ? 2.7 : 1.44;
 
       const geo = new THREE.PlaneGeometry(w, h, 10, 10);
-      // Slight gentle curvature reminiscent of Studio Finity's spherical card planes
       const pos = geo.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         const vx = pos.getX(i);
@@ -138,12 +133,18 @@ export function SelectedWorkGlobe({ projects, onSelectProject }: SelectedWorkGlo
         map: tex,
         alphaMap: alphaTex,
         transparent: true,
-        side: THREE.DoubleSide,
+        side: THREE.FrontSide,
         opacity: 0.96,
       });
       materials.push(mat);
 
       const mesh = new THREE.Mesh(geo, mat);
+
+      // Add right-reading back plane so cards on the far hemisphere never appear mirrored
+      const backMesh = new THREE.Mesh(geo, mat);
+      backMesh.rotation.y = Math.PI;
+      backMesh.position.z = -0.005;
+      mesh.add(backMesh);
       const theta = (idx / total) * Math.PI * 2;
       const phi = (idx % 2 === 0 ? 1 : -1) * 0.42 + (idx - 2.5) * 0.12;
 
@@ -155,7 +156,6 @@ export function SelectedWorkGlobe({ projects, onSelectProject }: SelectedWorkGlo
       mesh.lookAt(0, 0, 0);
       mesh.rotateY(Math.PI);
 
-      // Subtle gold hairline border around each 3D frame
       const borderGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(w, h));
       const borderMat = new THREE.LineBasicMaterial({
         color: 0xd4af37,
@@ -169,7 +169,7 @@ export function SelectedWorkGlobe({ projects, onSelectProject }: SelectedWorkGlo
       materials.push(borderMat);
 
       orbitGroup.add(mesh);
-      cards.push({ project, baseTheta: theta, basePhi: phi, mesh });
+      cards.push({ project, mesh });
     });
 
     const raycaster = new THREE.Raycaster();
@@ -284,7 +284,6 @@ export function SelectedWorkGlobe({ projects, onSelectProject }: SelectedWorkGlo
       orbitGroup.rotation.y = rotY;
       orbitGroup.rotation.x = rotX;
 
-      // Subtle raycast hover feedback
       if (!isDragging) {
         raycaster.setFromCamera(pointerNdc, camera);
         const hits = raycaster.intersectObjects(cards.map((c) => c.mesh));
@@ -296,18 +295,17 @@ export function SelectedWorkGlobe({ projects, onSelectProject }: SelectedWorkGlo
         }
       }
 
-      // Depth-based brightness + hover scale
       const worldPos = new THREE.Vector3();
       cards.forEach(({ mesh }) => {
         mesh.getWorldPosition(worldPos);
         const depthFactor = THREE.MathUtils.clamp(
           (worldPos.z + orbitRadius) / (orbitRadius * 2),
-          0.28,
+          0.32,
           1,
         );
         const mat = mesh.material as THREE.MeshBasicMaterial;
         const isHovered = mesh === hoveredMesh;
-        mat.opacity = isHovered ? 1 : 0.35 + depthFactor * 0.65;
+        mat.opacity = isHovered ? 1 : 0.4 + depthFactor * 0.6;
         const targetScale = isHovered ? 1.09 : 1;
         mesh.scale.lerp(new THREE.Vector3(targetScale, targetScale, 1), 0.14);
       });
@@ -356,7 +354,6 @@ export function SelectedWorkGlobe({ projects, onSelectProject }: SelectedWorkGlo
         aria-label="Interactive 3D portfolio orbit. Drag to rotate or click a frame to watch."
       />
 
-      {/* Active Hovered Frame Micro-Readout */}
       <div
         aria-live="polite"
         className={`pointer-events-none absolute bottom-16 left-1/2 -translate-x-1/2 z-20 transition-all duration-300 ${
@@ -365,10 +362,9 @@ export function SelectedWorkGlobe({ projects, onSelectProject }: SelectedWorkGlo
       >
         {hoveredProject && (
           <div className="frosted-obsidian rounded-full px-4 py-2 flex items-center gap-3 whitespace-nowrap">
-            <span className="font-meta text-[10px] text-[#D4AF37]">{hoveredProject.number}</span>
             <span className="text-xs font-medium text-[#F4F4F6]">{hoveredProject.title}</span>
-            <span className="font-meta text-[10px] text-[#A1A4B0]">
-              {hoveredProject.format} · {hoveredProject.duration}
+            <span className="font-meta text-[10px] text-[#D4AF37]">
+              {hoveredProject.categoryLabel}
             </span>
           </div>
         )}

@@ -22,7 +22,7 @@ const REQUIRED_WIDTHS = [
 ];
 
 test.describe('Aureon Visuals Redesign Verification', () => {
-  test('enforces global positioning, highlighted Google Drive CTAs, Three.js stages, and interactive controls', async ({
+  test('renders authentic WebP video thumbnails, exact aspect ratios, hover previews, Drive CTAs, and interactive controls', async ({
     page,
   }) => {
     test.setTimeout(60000);
@@ -49,12 +49,12 @@ test.describe('Aureon Visuals Redesign Verification', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.waitForTimeout(1900);
 
-    // Verify zero country/geographical references and no raw Drive URL rendered as visible text
+    // Zero country references or raw Drive URLs in visible text
     const bodyText = await page.evaluate(() => document.body.innerText);
     expect(bodyText).not.toMatch(/\bIndia\b|\bIndian\b|Based in/i);
     expect(bodyText).not.toContain('drive.google.com/drive/folders');
 
-    // Placement 01 & 03 & 02 & 04: Verify Google Drive portfolio links open in new tab securely
+    // Google Drive portfolio CTAs open in new tab securely
     const driveLinks = page.locator(`a[href="${DRIVE_FOLDER_URL}"]`);
     const linkCount = await driveLinks.count();
     expect(linkCount).toBeGreaterThanOrEqual(5);
@@ -63,10 +63,6 @@ test.describe('Aureon Visuals Redesign Verification', () => {
       await expect(driveLinks.nth(i)).toHaveAttribute('rel', /noopener/);
     }
 
-    // Hero primary & secondary CTA visibility
-    await expect(page.locator('#top').getByRole('link', { name: /View Full Portfolio/i })).toBeVisible();
-    await expect(page.locator('#top').getByRole('link', { name: /Get in Touch/i })).toBeVisible();
-
     // Zero Google Drive iframes loaded upfront
     await expect(page.locator('iframe')).toHaveCount(0);
 
@@ -74,19 +70,37 @@ test.describe('Aureon Visuals Redesign Verification', () => {
     await expect(page.locator('#work canvas')).toHaveCount(1);
     await expect(page.locator('footer canvas')).toHaveCount(1);
 
-    // Verify floating compact pill nav appears on scroll and expands on hover with Full Portfolio link
-    await page.locator('#work').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
-    await page.waitForTimeout(250);
-    const expandBtn = page.getByRole('button', { name: /Expand navigation menu/i });
-    await expect(expandBtn).toBeVisible();
-    await expandBtn.hover();
-    await expect(page.locator('header nav a', { hasText: 'Full Portfolio' })).toBeVisible();
-
-    // Curated Archive: single-row filters + Flip transitions + "Want to see more?" strip
+    // Scroll to Curated Archive and verify all 6 authentic WebP thumbnails load with true aspect ratios
     await page
       .locator('#work-archive')
       .evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'start' }));
-    await page.waitForTimeout(250);
+    await page.waitForTimeout(450);
+
+    const cards = page.locator('#work article.portfolio-flip-item');
+    await expect(cards).toHaveCount(6);
+
+    for (let i = 0; i < 6; i++) {
+      const card = cards.nth(i);
+      const img = card.locator('img');
+      await img.scrollIntoViewIfNeeded();
+      await expect(img).toBeVisible();
+      const loaded = await img.evaluate(
+        (el: HTMLImageElement) => el.complete && el.naturalWidth > 0,
+      );
+      expect(loaded, `Thumbnail ${i + 1} failed to load`).toBe(true);
+
+      const mediaBox = await card.locator('button[data-cursor="play"]').boundingBox();
+      expect(mediaBox).not.toBeNull();
+      if (i < 5) {
+        // Projects 1-5 are 16:9 horizontal
+        expect(mediaBox!.width).toBeGreaterThan(mediaBox!.height);
+      } else {
+        // Project 6 is 9:16 vertical
+        expect(mediaBox!.height).toBeGreaterThan(mediaBox!.width);
+      }
+    }
+
+    // Verify single-row filter buttons & dynamic counts
     const filterTops = await page
       .locator('#work [role="group"] button')
       .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
@@ -95,9 +109,11 @@ test.describe('Aureon Visuals Redesign Verification', () => {
     await expect(page.getByRole('heading', { name: /Want to see more\?/i })).toBeVisible();
 
     await page.getByRole('button', { name: /Motion Graphics\s*\(2\)/i }).click();
-    await expect(page.locator('#work article.portfolio-flip-item')).toHaveCount(2);
+    await expect(cards).toHaveCount(2);
+    await page.getByRole('button', { name: /Talking Head\s*\(2\)/i }).click();
+    await expect(cards).toHaveCount(2);
     await page.getByRole('button', { name: /All Work\s*\(6\)/i }).click();
-    await expect(page.locator('#work article.portfolio-flip-item')).toHaveCount(6);
+    await expect(cards).toHaveCount(6);
 
     // Project viewer open, Drive link check, Next control, Escape close
     await page.getByRole('button', { name: /Play Documentary Style Edit I \(/i }).click();

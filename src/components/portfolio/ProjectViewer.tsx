@@ -81,12 +81,14 @@ export function ProjectViewer({
       <div className="mx-auto flex w-full max-w-[1360px] items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-meta text-xs text-[#D4AF37]">
-            {project.number} / 0{allProjects.length}
+            {String(project.id).padStart(2, '0')} / {String(allProjects.length).padStart(2, '0')}
           </span>
           <span className="text-[#464954]">·</span>
           <span className="font-meta text-xs text-[#A1A4B0]">{project.categoryLabel}</span>
           <span className="text-[#464954]">·</span>
-          <span className="font-meta text-xs text-[#707380]">{project.format}</span>
+          <span className="font-meta text-xs text-[#707380]">
+            {project.width}×{project.height}
+          </span>
         </div>
 
         <button
@@ -107,7 +109,7 @@ export function ProjectViewer({
         </div>
 
         <div className="lg:col-span-4 flex flex-col gap-5">
-          <div className="font-meta text-xs text-[#D4AF37]">{project.hook}</div>
+          <div className="font-meta text-xs text-[#D4AF37]">{project.categoryLabel}</div>
           <h2
             id="viewer-project-title"
             className="font-display text-3xl sm:text-5xl uppercase tracking-[-0.02em] text-[#F4F4F6] m-0"

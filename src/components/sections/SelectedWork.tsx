@@ -149,8 +149,24 @@ export function SelectedWork({ onOpenProject }: SelectedWorkProps) {
     { scope: sectionRef, dependencies: [reducedMotion] },
   );
 
-  const shortProjects = visibleProjects.filter((p) => p.type === 'short');
-  const longProjects = visibleProjects.filter((p) => p.type === 'long');
+  /**
+   * Balanced editorial grid placement preserving exact native 16:9 and 9:16 ratios:
+   * - When All Work (6) is shown: 2-up 16:9 rows (#1+#2, #3+#4), then #5 (9 cols, 16:9) + #6 (3 cols, 9:16)
+   *   so landscape and portrait frames share matching vertical visual height without cropping.
+   * - When filtered to 2 items: Talking Head mixes 16:9 (#5, 9 cols) + 9:16 (#6, 3 cols);
+   *   other 2-item filters display 6 + 6 columns side-by-side.
+   */
+  const getGridItemClass = (project: PortfolioProject): string => {
+    const count = visibleProjects.length;
+    if (project.orientation === 'portrait') {
+      return count === 1 ? 'lg:col-span-4 lg:col-start-5' : 'lg:col-span-3';
+    }
+    const hasPortraitSibling = visibleProjects.some((p) => p.orientation === 'portrait');
+    if (hasPortraitSibling && project.id === 5) {
+      return 'lg:col-span-9';
+    }
+    return count === 1 ? 'lg:col-span-10 lg:col-start-2' : 'lg:col-span-6';
+  };
 
   return (
     <section
@@ -162,7 +178,6 @@ export function SelectedWork({ onOpenProject }: SelectedWorkProps) {
       {/* Part A: Studio Finity-Inspired 3D Orbiting Selected Work Stage */}
       <div className="relative h-[86svh] sm:h-[95svh] lg:h-[118svh] overflow-hidden">
         <div className="sticky top-0 h-[86svh] sm:h-[95svh] lg:h-[100svh] w-full flex items-center justify-center overflow-hidden">
-          {/* Monumental Centered Typography Layer */}
           <div className="pointer-events-none relative z-0 flex flex-col items-center justify-center text-center px-4 select-none">
             <h2 id="selected-work-heading" className="editorial-work-title m-0">
               Selected
@@ -171,7 +186,6 @@ export function SelectedWork({ onOpenProject }: SelectedWorkProps) {
             </h2>
           </div>
 
-          {/* 3D Orbiting Canvas Layer */}
           <div className="absolute inset-0 z-10">
             <Suspense fallback={null}>
               <SelectedWorkGlobe
@@ -181,13 +195,11 @@ export function SelectedWork({ onOpenProject }: SelectedWorkProps) {
             </Suspense>
           </div>
 
-          {/* Radial Edge Vignette matching Studio Finity */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-15 bg-[radial-gradient(circle_at_50%_50%,transparent_48%,rgba(7,7,9,0.82)_100%)]"
           />
 
-          {/* Centered Action Pill echoing Studio Finity's "View works ->" */}
           <div className="pointer-events-none absolute bottom-8 sm:bottom-10 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3">
             <button
               type="button"
@@ -206,9 +218,9 @@ export function SelectedWork({ onOpenProject }: SelectedWorkProps) {
         id="work-archive"
         className="aureon-container pt-14 sm:pt-20 pb-[var(--section-space)] border-t border-[var(--border-subtle)]"
       >
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6 mb-14 sm:mb-18">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6 mb-12 sm:mb-16">
           <div className="flex flex-wrap items-center gap-6">
-            <span className="font-meta text-xs text-[#D4AF37]">Curated Vault · 06 Edits</span>
+            <span className="font-meta text-xs text-[#D4AF37]">Selected Projects · 06 Edits</span>
             <a
               href={DRIVE_VAULT_URL}
               target="_blank"
@@ -227,61 +239,19 @@ export function SelectedWork({ onOpenProject }: SelectedWorkProps) {
           />
         </div>
 
-        {/* Asymmetric Editorial Gallery Preserving True 9:16 & 16:9 Proportions */}
-        <div ref={gridRef} className="flex flex-col gap-20 sm:gap-28">
-          {shortProjects.length > 0 && (
-            <div>
-              <div className="flex items-center justify-between mb-8 pb-3 border-b border-[var(--border-subtle)]">
-                <span className="font-meta text-[11px] text-[#F3DF9B]">Vertical Series · 9:16</span>
-                <span className="font-meta text-[11px] text-[#707380]">
-                  Reels · Shorts · Documentary · 2D Motion
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-                {shortProjects.map((project, idx) => (
-                  <ProjectCard
-                    key={project.id}
-                    project={project}
-                    onSelect={onOpenProject}
-                    className={`lg:col-span-4 ${
-                      idx === 1 ? 'lg:mt-14' : idx === 2 ? 'lg:mt-6' : ''
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {longProjects.length > 0 && (
-            <div>
-              <div className="flex items-center justify-between mb-8 pb-3 border-b border-[var(--border-subtle)]">
-                <span className="font-meta text-[11px] text-[#F3DF9B]">
-                  Widescreen Series · 16:9
-                </span>
-                <span className="font-meta text-[11px] text-[#707380]">
-                  YouTube · Finance · Talking-Head
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-                {longProjects.map((project, idx) => (
-                  <ProjectCard
-                    key={project.id}
-                    project={project}
-                    onSelect={onOpenProject}
-                    className={
-                      idx === 0 && longProjects.length === 3
-                        ? 'lg:col-span-12'
-                        : longProjects.length === 1
-                          ? 'lg:col-span-10 lg:col-start-2'
-                          : 'lg:col-span-6'
-                    }
-                  />
-                ))}
-              </div>
-            </div>
-          )}
+        {/* Balanced Editorial Grid preserving authentic 16:9 and 9:16 video dimensions */}
+        <div
+          ref={gridRef}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 items-start"
+        >
+          {visibleProjects.map((project) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              onSelect={onOpenProject}
+              className={getGridItemClass(project)}
+            />
+          ))}
         </div>
 
         {/* Placement 02: Prominent Editorial Google Drive Portfolio Strip */}

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowUpRight, Play, X } from 'lucide-react';
 import { gsap, useGSAP } from '../../lib/gsap';
 import {
@@ -8,8 +8,6 @@ import {
   getDriveViewUrl,
   type PortfolioProject,
 } from '../../data/projects';
-import { getProjectArtworkUrl } from '../../lib/posterArtwork';
-import { AureonLogo } from '../brand/AureonLogo';
 import { MagneticButton } from '../motion/MagneticButton';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
@@ -25,8 +23,6 @@ export function Showreel({ onOpenProject }: ShowreelProps) {
   const [embedActive, setEmbedActive] = useState(false);
   const reducedMotion = useReducedMotion();
 
-  const posterUrl = useMemo(() => getProjectArtworkUrl(FEATURED_SHOWCASE), []);
-
   useGSAP(
     () => {
       if (reducedMotion || !frameRef.current) return;
@@ -35,7 +31,7 @@ export function Showreel({ onOpenProject }: ShowreelProps) {
       mm.add('(min-width: 1024px)', () => {
         gsap.fromTo(
           frameRef.current,
-          { scale: 0.9, borderRadius: '20px' },
+          { scale: 0.92, borderRadius: '20px' },
           {
             scale: 1,
             borderRadius: '4px',
@@ -66,16 +62,23 @@ export function Showreel({ onOpenProject }: ShowreelProps) {
         <div className="mx-auto max-w-[1200px]">
           <div className="flex flex-wrap items-baseline justify-between gap-4 mb-4">
             <span className="font-meta text-xs text-[#D4AF37]">
-              Featured Edit · {FEATURED_SHOWCASE.aspectLabel}
+              Featured Edit · {FEATURED_SHOWCASE.title}
             </span>
-            <span className="font-meta text-xs text-[#A1A4B0]">
-              {FEATURED_SHOWCASE.format} · {FEATURED_SHOWCASE.duration}
-            </span>
+            <a
+              href={DRIVE_VAULT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="editorial-link font-meta text-xs text-[#A1A4B0]"
+            >
+              <span>Full Drive Archive</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </a>
           </div>
 
           <div
             ref={frameRef}
-            className="relative w-full aspect-video max-h-[70vh] overflow-hidden border border-[var(--border-subtle)] bg-[#0D0E12]"
+            style={{ aspectRatio: `${FEATURED_SHOWCASE.width} / ${FEATURED_SHOWCASE.height}` }}
+            className="relative w-full max-h-[70vh] overflow-hidden border border-[var(--border-subtle)] bg-[#0D0E12]"
             data-cursor={!embedActive ? 'play' : undefined}
           >
             {embedActive ? (
@@ -108,47 +111,22 @@ export function Showreel({ onOpenProject }: ShowreelProps) {
                 </div>
               </div>
             ) : (
-              <div className="group relative flex h-full w-full flex-col justify-between p-6 sm:p-10 lg:p-12">
-                {posterUrl && (
-                  <img
-                    src={posterUrl}
-                    alt={`${FEATURED_SHOWCASE.title} — editorial visual frame`}
-                    className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                  />
-                )}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/90 via-[#070709]/25 to-[#070709]/65"
+              <div className="group relative h-full w-full">
+                <img
+                  src={FEATURED_SHOWCASE.posterSrc}
+                  alt={FEATURED_SHOWCASE.title}
+                  width={FEATURED_SHOWCASE.width}
+                  height={FEATURED_SHOWCASE.height}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                 />
 
-                <div className="relative z-10 flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <AureonLogo className="w-8 h-8 opacity-90" />
-                    <span className="font-meta text-[11px] text-[#F3DF9B]">
-                      {FEATURED_SHOWCASE.hook}
-                    </span>
-                  </div>
-
-                  <a
-                    href={DRIVE_VAULT_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hidden sm:inline-flex items-center gap-1.5 font-meta text-[11px] text-[#F4F4F6]/80 hover:text-[#F3DF9B] transition-colors"
-                  >
-                    <span>Full Drive Archive</span>
-                    <ArrowUpRight size={13} />
-                  </a>
-                </div>
-
-                <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-                  <div>
-                    <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl uppercase tracking-[-0.02em] text-[#F4F4F6] m-0">
-                      {FEATURED_SHOWCASE.title}
-                    </h2>
-                    <p className="mt-2 max-w-[48ch] text-xs sm:text-sm text-[#A1A4B0] m-0 hidden sm:block">
-                      {FEATURED_SHOWCASE.summary}
-                    </p>
-                  </div>
+                {/* Minimal bottom control bar keeping the frame clean & unobstructed */}
+                <div className="absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-between gap-4 bg-gradient-to-t from-[#070709]/85 to-transparent p-5 sm:p-8">
+                  <span className="font-meta text-[11px] text-[#F4F4F6]/85">
+                    {FEATURED_SHOWCASE.categoryLabel} · {FEATURED_SHOWCASE.duration}
+                  </span>
 
                   <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
                     <MagneticButton strength={6}>

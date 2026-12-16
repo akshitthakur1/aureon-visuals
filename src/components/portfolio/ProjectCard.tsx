@@ -1,7 +1,9 @@
-import { useMemo } from 'react';
-import { ArrowUpRight, Play } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Play } from 'lucide-react';
+import { gsap } from '../../lib/gsap';
 import { type PortfolioProject } from '../../data/projects';
-import { getProjectArtworkUrl } from '../../lib/posterArtwork';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 interface ProjectCardProps {
   project: PortfolioProject;
@@ -10,8 +12,72 @@ interface ProjectCardProps {
 }
 
 export function ProjectCard({ project, onSelect, className = '' }: ProjectCardProps) {
-  const isVertical = project.format === '9:16';
-  const artworkUrl = useMemo(() => getProjectArtworkUrl(project), [project]);
+  const mediaWrapRef = useRef<HTMLDivElement | null>(null);
+  const veilRef = useRef<HTMLDivElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [previewPlaying, setPreviewPlaying] = useState(false);
+
+  const isFineHover = useMediaQuery('(pointer: fine) and (hover: hover)');
+  const reducedMotion = useReducedMotion();
+  const canHoverPreview = isFineHover && !reducedMotion;
+
+  const handlePointerEnter = () => {
+    if (!canHoverPreview) return;
+
+    if (mediaWrapRef.current) {
+      gsap.to(mediaWrapRef.current, {
+        scale: 1.04,
+        duration: 0.55,
+        ease: 'power3.out',
+      });
+    }
+
+    if (veilRef.current) {
+      gsap.to(veilRef.current, {
+        opacity: 1,
+        duration: 0.4,
+        ease: 'power3.out',
+      });
+    }
+
+    const vid = videoRef.current;
+    if (vid) {
+      vid.currentTime = 0;
+      vid
+        .play()
+        .then(() => {
+          setPreviewPlaying(true);
+        })
+        .catch(() => {
+          setPreviewPlaying(false);
+        });
+    }
+  };
+
+  const handlePointerLeave = () => {
+    if (mediaWrapRef.current) {
+      gsap.to(mediaWrapRef.current, {
+        scale: 1,
+        duration: 0.55,
+        ease: 'power3.out',
+      });
+    }
+
+    if (veilRef.current) {
+      gsap.to(veilRef.current, {
+        opacity: 0,
+        duration: 0.4,
+        ease: 'power3.out',
+      });
+    }
+
+    const vid = videoRef.current;
+    if (vid) {
+      vid.pause();
+      vid.currentTime = 0;
+    }
+    setPreviewPlaying(false);
+  };
 
   return (
     <article
@@ -21,70 +87,68 @@ export function ProjectCard({ project, onSelect, className = '' }: ProjectCardPr
       <button
         type="button"
         onClick={(e) => onSelect(project, e.currentTarget)}
+        onPointerEnter={handlePointerEnter}
+        onPointerLeave={handlePointerLeave}
         data-cursor="play"
         aria-label={`Play ${project.title} (${project.format}, ${project.duration})`}
-        className={`relative w-full overflow-hidden border border-[var(--border-subtle)] bg-[#0D0E12] text-left transition-colors duration-300 group-hover:border-[var(--border-gold)] focus-visible:border-[#D4AF37] ${
-          isVertical ? 'aspect-[9/16]' : 'aspect-video'
-        }`}
+        style={{ aspectRatio: `${project.width} / ${project.height}` }}
+        className="relative w-full overflow-hidden border border-[var(--border-subtle)] bg-[#0D0E12] text-left transition-colors duration-300 group-hover:border-[var(--border-gold)] focus-visible:border-[#D4AF37]"
       >
-        {/* Bespoke procedural cinema artwork with subtle scale(1.04) hover motion */}
-        {artworkUrl && (
+        <div ref={mediaWrapRef} className="relative h-full w-full will-change-transform">
           <img
-            src={artworkUrl}
-            alt={`${project.title} — ${project.categoryLabel}`}
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+            src={project.posterSrc}
+            alt={project.title}
+            width={project.width}
+            height={project.height}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover block"
           />
-        )}
 
+          <video
+            ref={videoRef}
+            src={project.previewSrc}
+            muted
+            playsInline
+            loop
+            preload="none"
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-out ${
+              previewPlaying ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        </div>
+
+        {/* Very subtle dark hover veil — zero heavy overlays or text clutter */}
         <div
+          ref={veilRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/85 via-transparent to-[#070709]/55"
+          className="pointer-events-none absolute inset-0 bg-[#070709]/25 opacity-0"
         />
 
-        <div className="relative z-10 flex h-full w-full flex-col justify-between p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-3">
-            <span className="font-meta text-[11px] text-[#D4AF37]">
-              {project.number} · {project.format}
-            </span>
-            <span className="font-meta text-[11px] text-[#F4F4F6]/80">{project.duration}</span>
-          </div>
-
-          <div className="my-auto flex flex-col items-center justify-center gap-3 text-center">
-            <span className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border border-[var(--border-gold)] bg-[#070709]/70 text-[#F3DF9B] transition-all duration-300 group-hover:scale-105 group-hover:bg-[#D4AF37] group-hover:text-[#070709]">
-              <Play size={16} fill="currentColor" className="ml-0.5" />
-            </span>
-          </div>
-
-          <div className="flex items-end justify-between gap-3">
-            <span className="font-meta text-[10px] text-[#F4F4F6]/75 truncate">{project.hook}</span>
-            <ArrowUpRight
-              size={15}
-              className="shrink-0 text-[#A1A4B0] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#F3DF9B]"
-            />
-          </div>
-        </div>
+        {/* Minimal Play Icon (always visible cleanly on touch, subtle on desktop) */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-3.5 right-3.5 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[#F4F4F6]/30 bg-[#070709]/65 text-[#F4F4F6] backdrop-blur-sm transition-all duration-300 group-hover:border-[#D4AF37] group-hover:bg-[#D4AF37] group-hover:text-[#070709]"
+        >
+          <Play size={14} fill="currentColor" className="ml-0.5" />
+        </span>
       </button>
 
-      {/* Editorial Metadata Below Media */}
-      <div className="mt-4 flex flex-col gap-1.5">
-        <div className="flex items-baseline justify-between gap-4">
-          <h3 className="font-display text-2xl sm:text-[28px] font-normal tracking-[-0.015em] text-[#F4F4F6] m-0">
-            <button
-              type="button"
-              onClick={(e) => onSelect(project, e.currentTarget)}
-              className="text-left hover:text-[#F3DF9B] transition-colors"
-            >
-              {project.title}
-            </button>
-          </h3>
-          <span className="font-meta text-[11px] text-[#707380] shrink-0">
-            {project.aspectLabel}
-          </span>
-        </div>
-
-        <p className="text-sm text-[#A1A4B0] m-0 line-clamp-2">{project.summary}</p>
-
-        <div className="mt-1 font-meta text-[11px] text-[#707380]">{project.stack}</div>
+      {/* Clean Title & Small Category Label Below Thumbnail */}
+      <div className="mt-3.5 flex items-baseline justify-between gap-4">
+        <h3 className="font-display text-xl sm:text-[26px] font-normal tracking-[-0.015em] text-[#F4F4F6] m-0">
+          <button
+            type="button"
+            onClick={(e) => onSelect(project, e.currentTarget)}
+            className="text-left hover:text-[#F3DF9B] transition-colors"
+          >
+            {project.title}
+          </button>
+        </h3>
+        <span className="font-meta text-[11px] text-[#707380] shrink-0">
+          {project.categoryLabel}
+        </span>
       </div>
     </article>
   );
