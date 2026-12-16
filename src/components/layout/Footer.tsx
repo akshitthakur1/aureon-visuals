@@ -2,7 +2,9 @@ import { lazy, Suspense, useRef } from 'react';
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import { gsap, SplitText, useGSAP } from '../../lib/gsap';
 import { AureonLogo } from '../brand/AureonLogo';
+import { GoogleDriveIcon } from '../brand/GoogleDriveIcon';
 import { useSmoothScroll } from '../motion/SmoothScroll';
+import { DRIVE_VAULT_URL } from '../../data/projects';
 import { STUDIO_CONTACT } from '../../lib/utils';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
@@ -84,7 +86,17 @@ export function Footer() {
               </ul>
             </nav>
 
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-1 text-xs text-[#707380]">
+            <div className="flex flex-wrap items-center gap-x-7 gap-y-3 pt-1 text-xs text-[#707380]">
+              <a
+                href={DRIVE_VAULT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-[#F3DF9B] hover:text-[#D4AF37] transition-colors"
+              >
+                <GoogleDriveIcon className="w-3.5 h-3.5" />
+                <span>Full Portfolio</span>
+                <ArrowUpRight size={12} aria-hidden="true" />
+              </a>
               <a
                 href={`mailto:${STUDIO_CONTACT.email}`}
                 className="hover:text-[#F3DF9B] transition-colors"
@@ -98,7 +110,7 @@ export function Footer() {
                 className="inline-flex items-center gap-1 hover:text-[#F3DF9B] transition-colors"
               >
                 <span>Instagram ({STUDIO_CONTACT.instagramHandle})</span>
-                <ArrowUpRight size={12} />
+                <ArrowUpRight size={12} aria-hidden="true" />
               </a>
               <span>{STUDIO_CONTACT.team}</span>
             </div>
@@ -139,7 +151,9 @@ export function Footer() {
 
         <div className="flex flex-wrap items-center justify-between gap-4 text-[11px] font-meta text-[#707380]">
           <span>© {new Date().getFullYear()} Aureon Visuals</span>
-          <span>{STUDIO_CONTACT.team} · India</span>
+          <span>
+            {STUDIO_CONTACT.team} · {STUDIO_CONTACT.availability}
+          </span>
         </div>
       </div>
     </footer>

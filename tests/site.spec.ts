@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
 
+const DRIVE_FOLDER_URL =
+  'https://drive.google.com/drive/folders/12z71H2TzdYrDctWqV7w_JXoGr7SEAAaN';
+
 const REQUIRED_WIDTHS = [
   { width: 320, height: 640 },
   { width: 360, height: 800 },
@@ -19,7 +22,7 @@ const REQUIRED_WIDTHS = [
 ];
 
 test.describe('Aureon Visuals Redesign Verification', () => {
-  test('renders rebuilt sections, Three.js stages, and all interactive controls with zero console errors', async ({
+  test('enforces global positioning, highlighted Google Drive CTAs, Three.js stages, and interactive controls', async ({
     page,
   }) => {
     test.setTimeout(60000);
@@ -33,7 +36,6 @@ test.describe('Aureon Visuals Redesign Verification', () => {
       consoleErrors.push(String(err));
     });
 
-    // Stub external Google Drive preview requests so test runs stay deterministic offline
     await page.route('https://drive.google.com/**', (route) =>
       route.fulfill({
         status: 200,
@@ -47,6 +49,24 @@ test.describe('Aureon Visuals Redesign Verification', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.waitForTimeout(1900);
 
+    // Verify zero country/geographical references and no raw Drive URL rendered as visible text
+    const bodyText = await page.evaluate(() => document.body.innerText);
+    expect(bodyText).not.toMatch(/\bIndia\b|\bIndian\b|Based in/i);
+    expect(bodyText).not.toContain('drive.google.com/drive/folders');
+
+    // Placement 01 & 03 & 02 & 04: Verify Google Drive portfolio links open in new tab securely
+    const driveLinks = page.locator(`a[href="${DRIVE_FOLDER_URL}"]`);
+    const linkCount = await driveLinks.count();
+    expect(linkCount).toBeGreaterThanOrEqual(5);
+    for (let i = 0; i < linkCount; i++) {
+      await expect(driveLinks.nth(i)).toHaveAttribute('target', '_blank');
+      await expect(driveLinks.nth(i)).toHaveAttribute('rel', /noopener/);
+    }
+
+    // Hero primary & secondary CTA visibility
+    await expect(page.locator('#top').getByRole('link', { name: /View Full Portfolio/i })).toBeVisible();
+    await expect(page.locator('#top').getByRole('link', { name: /Get in Touch/i })).toBeVisible();
+
     // Zero Google Drive iframes loaded upfront
     await expect(page.locator('iframe')).toHaveCount(0);
 
@@ -54,15 +74,15 @@ test.describe('Aureon Visuals Redesign Verification', () => {
     await expect(page.locator('#work canvas')).toHaveCount(1);
     await expect(page.locator('footer canvas')).toHaveCount(1);
 
-    // Verify floating compact pill nav appears on scroll and expands on hover
+    // Verify floating compact pill nav appears on scroll and expands on hover with Full Portfolio link
     await page.locator('#work').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
     await page.waitForTimeout(250);
     const expandBtn = page.getByRole('button', { name: /Expand navigation menu/i });
     await expect(expandBtn).toBeVisible();
     await expandBtn.hover();
-    await expect(page.locator('header nav a', { hasText: 'Services' })).toBeVisible();
+    await expect(page.locator('header nav a', { hasText: 'Full Portfolio' })).toBeVisible();
 
-    // Curated Archive: single-row filters + Flip transitions
+    // Curated Archive: single-row filters + Flip transitions + "Want to see more?" strip
     await page
       .locator('#work-archive')
       .evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'start' }));
@@ -71,6 +91,8 @@ test.describe('Aureon Visuals Redesign Verification', () => {
       .locator('#work [role="group"] button')
       .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
     expect(new Set(filterTops).size).toBe(1);
+
+    await expect(page.getByRole('heading', { name: /Want to see more\?/i })).toBeVisible();
 
     await page.getByRole('button', { name: /Motion Graphics\s*\(2\)/i }).click();
     await expect(page.locator('#work article.portfolio-flip-item')).toHaveCount(2);
@@ -124,6 +146,10 @@ test.describe('Aureon Visuals Redesign Verification', () => {
     await menuTrigger.click();
     const mobileMenu = page.getByRole('dialog', { name: /Mobile Navigation/i });
     await expect(mobileMenu).toBeVisible();
+    await expect(mobileMenu.getByRole('link', { name: /Full Portfolio/i })).toHaveAttribute(
+      'href',
+      DRIVE_FOLDER_URL,
+    );
     await expect(mobileMenu.getByText('aureonvisuals26@gmail.com')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(mobileMenu).toBeHidden();

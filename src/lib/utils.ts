@@ -5,7 +5,7 @@ export const STUDIO_CONTACT = {
   instagramUrl: 'https://instagram.com/aureonvisuals26',
   instagramHandle: '@aureonvisuals26',
   team: 'Akshit & Ankit',
-  location: 'Based in India · Working worldwide',
+  availability: 'Available Worldwide',
 } as const;
 
 export function cn(...classes: Array<string | false | null | undefined>): string {

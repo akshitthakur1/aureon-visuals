@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { AureonLogo } from '../brand/AureonLogo';
 import { useSmoothScroll } from '../motion/SmoothScroll';
+import { DRIVE_VAULT_URL } from '../../data/projects';
 
 interface NavbarProps {
   activeSection: string;
@@ -9,11 +11,10 @@ interface NavbarProps {
   mobileTriggerRef: React.RefObject<HTMLButtonElement | null>;
 }
 
-const NAV_LINKS = [
+const SECTION_LINKS = [
   { id: 'work', label: 'Work' },
   { id: 'studio', label: 'Studio' },
   { id: 'services', label: 'Services' },
-  { id: 'contact', label: 'Contact' },
 ];
 
 export function Navbar({ activeSection, mobileOpen, onOpenMobile, mobileTriggerRef }: NavbarProps) {
@@ -67,8 +68,8 @@ export function Navbar({ activeSection, mobileOpen, onOpenMobile, mobileTriggerR
               </span>
             </a>
 
-            <ul className="flex items-center gap-9 list-none m-0 p-0">
-              {NAV_LINKS.map((item) => {
+            <ul className="flex items-center gap-8 lg:gap-9 list-none m-0 p-0">
+              {SECTION_LINKS.map((item) => {
                 const isActive = activeSection === item.id;
                 return (
                   <li key={item.id}>
@@ -85,6 +86,29 @@ export function Navbar({ activeSection, mobileOpen, onOpenMobile, mobileTriggerR
                   </li>
                 );
               })}
+              <li>
+                <a
+                  href={DRIVE_VAULT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="editorial-link text-[13px] font-medium tracking-[0.04em] py-1 text-[#F3DF9B]"
+                >
+                  <span>Full Portfolio</span>
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#contact"
+                  onClick={(e) => handleLinkClick(e, 'contact')}
+                  aria-current={activeSection === 'contact' ? 'location' : undefined}
+                  className={`editorial-link text-[13px] font-medium tracking-[0.04em] py-1 ${
+                    activeSection === 'contact' ? 'text-[#F3DF9B]' : 'text-[#F4F4F6]/85'
+                  }`}
+                >
+                  Contact
+                </a>
+              </li>
             </ul>
           </nav>
         ) : (
@@ -99,7 +123,7 @@ export function Navbar({ activeSection, mobileOpen, onOpenMobile, mobileTriggerR
               }
             }}
             className={`pointer-events-auto frosted-obsidian flex items-center justify-center rounded-full shadow-[0_14px_40px_rgba(0,0,0,0.5)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden ${
-              pillExpanded ? 'h-[52px] px-6 gap-7 w-auto' : 'h-[52px] w-[52px] px-0'
+              pillExpanded ? 'h-[52px] px-6 gap-6 w-auto' : 'h-[52px] w-[52px] px-0'
             }`}
           >
             {!pillExpanded ? (
@@ -115,7 +139,7 @@ export function Navbar({ activeSection, mobileOpen, onOpenMobile, mobileTriggerR
                 </span>
               </button>
             ) : (
-              <div className="flex items-center gap-7 whitespace-nowrap">
+              <div className="flex items-center gap-6 whitespace-nowrap">
                 <a
                   href="#work"
                   onClick={(e) => handleLinkClick(e, 'work')}
@@ -156,6 +180,15 @@ export function Navbar({ activeSection, mobileOpen, onOpenMobile, mobileTriggerR
                   Services
                 </a>
                 <a
+                  href={DRIVE_VAULT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="editorial-link text-[13px] font-medium text-[#F3DF9B]"
+                >
+                  <span>Full Portfolio</span>
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </a>
+                <a
                   href="#contact"
                   onClick={(e) => handleLinkClick(e, 'contact')}
                   className={`editorial-link text-[13px] font-medium ${
@@ -178,7 +211,9 @@ export function Navbar({ activeSection, mobileOpen, onOpenMobile, mobileTriggerR
             e.preventDefault();
             scrollTo(0);
           }}
-          className="flex items-center gap-2.5"
+          className={`flex items-center gap-2.5 transition-all duration-300 ${
+            scrolled ? 'frosted-obsidian rounded-full px-3.5 py-2' : ''
+          }`}
           aria-label="Aureon Visuals home"
         >
           <AureonLogo className="w-8 h-8" />

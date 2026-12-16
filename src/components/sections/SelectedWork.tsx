@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
-import { Flip, gsap, useGSAP } from '../../lib/gsap';
+import { Flip, gsap, SplitText, useGSAP } from '../../lib/gsap';
 import {
   DRIVE_VAULT_URL,
   PORTFOLIO_PROJECTS,
@@ -11,6 +11,8 @@ import {
 } from '../../data/projects';
 import { ProjectCard } from '../portfolio/ProjectCard';
 import { ProjectFilter } from '../portfolio/ProjectFilter';
+import { PortfolioDriveCta } from '../motion/PortfolioDriveCta';
+import { GoogleDriveIcon } from '../brand/GoogleDriveIcon';
 import { useSmoothScroll } from '../motion/SmoothScroll';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
@@ -25,6 +27,11 @@ interface SelectedWorkProps {
 export function SelectedWork({ onOpenProject }: SelectedWorkProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
+  const ctaBandRef = useRef<HTMLDivElement | null>(null);
+  const ctaDividerTopRef = useRef<HTMLDivElement | null>(null);
+  const ctaHeadlineRef = useRef<HTMLHeadingElement | null>(null);
+  const ctaSubRef = useRef<HTMLParagraphElement | null>(null);
+  const ctaActionRef = useRef<HTMLDivElement | null>(null);
   const flipStateRef = useRef<ReturnType<typeof Flip.getState> | null>(null);
   const [activeFilter, setActiveFilter] = useState<ProjectFilterKey>('all');
   const { scrollTo } = useSmoothScroll();
@@ -69,6 +76,77 @@ export function SelectedWork({ onOpenProject }: SelectedWorkProps) {
       });
     },
     { scope: sectionRef, dependencies: [activeFilter, reducedMotion] },
+  );
+
+  // Scroll-reveal choreography for the dedicated Full Portfolio Google Drive CTA strip
+  useGSAP(
+    () => {
+      if (reducedMotion || !ctaBandRef.current || !ctaHeadlineRef.current) return;
+
+      const split = SplitText.create(ctaHeadlineRef.current, {
+        type: 'lines',
+        mask: 'lines',
+      });
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: ctaBandRef.current,
+          start: 'top 78%',
+          once: true,
+        },
+      });
+
+      if (ctaDividerTopRef.current) {
+        tl.fromTo(
+          ctaDividerTopRef.current,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.75, ease: 'power3.out' },
+          0,
+        );
+      }
+
+      tl.from(
+        split.lines,
+        {
+          yPercent: 105,
+          duration: 0.85,
+          stagger: 0.09,
+          ease: 'power4.out',
+        },
+        0.1,
+      );
+
+      if (ctaSubRef.current) {
+        tl.from(
+          ctaSubRef.current,
+          {
+            y: 16,
+            opacity: 0,
+            duration: 0.65,
+            ease: 'power3.out',
+          },
+          0.25,
+        );
+      }
+
+      if (ctaActionRef.current) {
+        tl.from(
+          ctaActionRef.current,
+          {
+            y: 18,
+            opacity: 0,
+            duration: 0.65,
+            ease: 'power3.out',
+          },
+          0.35,
+        );
+      }
+
+      return () => {
+        split.revert();
+      };
+    },
+    { scope: sectionRef, dependencies: [reducedMotion] },
   );
 
   const shortProjects = visibleProjects.filter((p) => p.type === 'short');
@@ -137,8 +215,8 @@ export function SelectedWork({ onOpenProject }: SelectedWorkProps) {
               rel="noopener noreferrer"
               className="editorial-link font-meta text-xs text-[#A1A4B0]"
             >
-              <span>Google Drive Folder</span>
-              <ArrowUpRight size={13} />
+              <span>Explore more edits on Google Drive</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
             </a>
           </div>
 
@@ -204,6 +282,52 @@ export function SelectedWork({ onOpenProject }: SelectedWorkProps) {
               </div>
             </div>
           )}
+        </div>
+
+        {/* Placement 02: Prominent Editorial Google Drive Portfolio Strip */}
+        <div
+          ref={ctaBandRef}
+          className="mt-24 sm:mt-32 pt-14 sm:pt-20 pb-14 sm:pb-20 relative border-b border-[var(--border-gold)]"
+        >
+          <div
+            ref={ctaDividerTopRef}
+            aria-hidden="true"
+            className="absolute top-0 left-0 right-0 h-px origin-left bg-[#D4AF37]/60"
+          />
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+            <div className="lg:col-span-7 flex flex-col gap-5">
+              <div className="inline-flex items-center gap-2.5 font-meta text-[11px] text-[#D4AF37]">
+                <GoogleDriveIcon className="w-4 h-4" />
+                <span>Opens in Google Drive · Full Studio Vault</span>
+              </div>
+
+              <h3
+                ref={ctaHeadlineRef}
+                className="font-display text-[clamp(2.5rem,6.2vw,5.75rem)] leading-[0.9] uppercase tracking-[-0.025em] text-[#F4F4F6] m-0"
+              >
+                Want to see <span className="text-[#F3DF9B]">more?</span>
+              </h3>
+
+              <p
+                ref={ctaSubRef}
+                className="text-sm sm:text-base text-[#A1A4B0] max-w-[48ch] leading-relaxed m-0"
+              >
+                Explore our complete collection of edits, motion graphics and visual storytelling
+                projects.
+              </p>
+            </div>
+
+            <div
+              ref={ctaActionRef}
+              className="lg:col-span-5 flex flex-col items-start lg:items-end gap-3"
+            >
+              <PortfolioDriveCta variant="editorial" label="View Full Portfolio" />
+              <span className="font-meta text-[11px] text-[#707380]">
+                Explore more edits on Google Drive
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </section>

@@ -1,6 +1,8 @@
 import { useRef } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { gsap, ScrollTrigger, SplitText, useGSAP } from '../../lib/gsap';
 import { HeroStarfield } from './HeroStarfield';
+import { PortfolioDriveCta } from '../motion/PortfolioDriveCta';
 import { MagneticButton } from '../motion/MagneticButton';
 import { useSmoothScroll } from '../motion/SmoothScroll';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -137,29 +139,38 @@ export function Hero({ revealReady }: HeroProps) {
           </h1>
         </div>
 
-        {/* Unboxed, whisper-quiet editorial footer line inside Hero */}
+        {/* Unboxed editorial bottom slate with Primary Full Portfolio CTA & Secondary Contact */}
         <div
           ref={subRef}
-          className="relative z-10 w-full max-w-[1460px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left"
+          className="relative z-10 w-full max-w-[1460px] mx-auto flex flex-col md:flex-row items-center justify-between gap-5 text-center md:text-left"
         >
-          <p className="text-xs sm:text-sm text-[#A1A4B0] max-w-[46ch] m-0">
-            Independent creative studio crafting high-retention edits, cinematic narratives and
-            motion-driven visual experiences.
-          </p>
+          <div className="flex flex-col gap-1.5">
+            <p className="text-xs sm:text-sm text-[#A1A4B0] max-w-[46ch] m-0">
+              Independent creative studio crafting high-retention edits, cinematic narratives and
+              motion-driven visual experiences.
+            </p>
+            <span className="font-meta text-[10px] text-[#707380]">
+              Available Worldwide · Video Editing &amp; Motion Design
+            </span>
+          </div>
 
-          <MagneticButton strength={8}>
-            <a
-              href="#work"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollTo('#work', -16);
-              }}
-              className="inline-flex items-center gap-2.5 whitespace-nowrap rounded-full border border-[var(--border-gold)] bg-[#0D0E12]/70 px-5 py-2.5 text-xs font-medium uppercase tracking-[0.1em] text-[#F3DF9B] hover:bg-[#D4AF37] hover:text-[#070709] transition-colors duration-300"
-            >
-              <span>Explore Selected Work</span>
-              <span aria-hidden="true">↓</span>
-            </a>
-          </MagneticButton>
+          <div className="flex flex-wrap items-center justify-center md:justify-end gap-3 shrink-0">
+            <PortfolioDriveCta variant="hero" label="View Full Portfolio" />
+
+            <MagneticButton strength={6}>
+              <a
+                href="#contact"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollTo('#contact', -20);
+                }}
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[var(--border-medium)] bg-[#0D0E12]/65 px-5 py-3 text-xs font-medium uppercase tracking-[0.08em] text-[#F4F4F6] hover:border-[var(--border-gold)] hover:text-[#F3DF9B] transition-colors duration-300 min-h-[44px]"
+              >
+                <span>Get in Touch</span>
+                <ArrowUpRight size={14} />
+              </a>
+            </MagneticButton>
+          </div>
         </div>
       </div>
     </section>

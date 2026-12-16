@@ -54,7 +54,7 @@ export function Studio() {
         <p className="mt-8 sm:mt-10 max-w-[54ch] text-sm sm:text-base text-[#A1A4B0] leading-relaxed m-0">
           Aureon Visuals is an independent creative studio transforming raw footage into compelling
           visual experiences through precise editing, motion design and cinematic storytelling.
-          Based in India · Working worldwide.
+          Working globally with creators and brands.
         </p>
       </div>
 
