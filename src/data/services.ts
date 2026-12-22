@@ -11,7 +11,7 @@ export interface StudioService {
 export const STUDIO_SERVICES: StudioService[] = [
   {
     id: 'short-form',
-    index: '01 / 05',
+    index: '01 / 06',
     title: 'Short-form Video Editing',
     summary:
       'High-retention Instagram Reels, YouTube Shorts and social-first content with precise pacing, dynamic captions and engaging visual storytelling.',
@@ -21,7 +21,7 @@ export const STUDIO_SERVICES: StudioService[] = [
   },
   {
     id: 'long-form',
-    index: '02 / 05',
+    index: '02 / 06',
     title: 'Long-form Video Editing',
     summary: 'YouTube videos, educational content, finance content and talking-head productions.',
     deliverables: ['YouTube Essays', 'Finance & Education', 'Talking-Head Productions'],
@@ -30,7 +30,7 @@ export const STUDIO_SERVICES: StudioService[] = [
   },
   {
     id: 'motion-graphics',
-    index: '03 / 05',
+    index: '03 / 06',
     title: 'Motion Graphics',
     summary:
       'Custom 2D animation, kinetic typography, animated infographics, visual explainers and motion-driven compositions.',
@@ -39,8 +39,18 @@ export const STUDIO_SERVICES: StudioService[] = [
     focusLine: 'Complex ideas distilled into clear, tactile motion sequences.',
   },
   {
+    id: 'explainer-video',
+    index: '04 / 06',
+    title: 'Explainer Videos',
+    summary:
+      'Product walkthroughs, SaaS demos, animated data callouts and presenter-led visual breakdowns engineered for clarity.',
+    deliverables: ['SaaS & Product Demos', 'UI Motion Walkthroughs', 'Data Storytelling'],
+    formatNote: '16:9 Widescreen · Clean screen choreography & visual hierarchy',
+    focusLine: 'Turns technical workflows and studies into effortless visual narratives.',
+  },
+  {
     id: 'documentary',
-    index: '04 / 05',
+    index: '05 / 06',
     title: 'Documentary Editing',
     summary:
       'Narrative-driven editing, archival visuals, cinematic pacing, atmospheric sound design and storytelling.',
@@ -50,7 +60,7 @@ export const STUDIO_SERVICES: StudioService[] = [
   },
   {
     id: 'post-production',
-    index: '05 / 05',
+    index: '06 / 06',
     title: 'Post-Production',
     summary: 'Colour grading, sound design, audio refinement and finishing.',
     deliverables: ['Colour Grading', 'Sound Design', 'Mastering & Finishing'],

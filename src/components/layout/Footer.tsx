@@ -63,7 +63,7 @@ export function Footer() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center pb-14 sm:pb-20">
           <div className="lg:col-span-7 flex flex-col gap-7">
             <div className="flex items-center gap-3">
-              <AureonLogo className="w-9 h-9" />
+              <AureonLogo className="h-10 w-auto" />
               <span className="font-meta text-xs text-[#D4AF37]">{STUDIO_CONTACT.tagline}</span>
             </div>
 

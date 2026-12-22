@@ -1,4 +1,4 @@
-export type ProjectCategory = 'documentary' | 'talking-head' | 'motion-graphics';
+export type ProjectCategory = 'documentary' | 'motion-graphics' | 'talking-head' | 'explainer';
 export type ProjectFilterKey = 'all' | ProjectCategory;
 
 export interface PortfolioProject {
@@ -126,6 +126,23 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     posterSrc: '/thumbnails/project-6.webp',
     previewSrc: '/previews/preview-6.mp4',
   },
+  {
+    id: 7,
+    title: 'SaaS & SEO Explainer',
+    orientation: 'landscape',
+    width: 1920,
+    height: 1080,
+    format: '16:9',
+    categoryLabel: 'Explainer Video · 16:9',
+    categories: ['explainer'],
+    duration: '01:40',
+    stack: 'After Effects · Screen Motion · Kinetic Type',
+    summary:
+      'Structured product and SEO explainer combining animated data callouts, clean UI walkthroughs, and split-screen presenter pacing.',
+    driveFileId: '1ujUSVXNDQMxsd9CqhgQMYqTe65p0QwDU',
+    posterSrc: '/thumbnails/project-7.webp',
+    previewSrc: '/previews/preview-7.mp4',
+  },
 ];
 
 export interface FilterDefinition {
@@ -140,6 +157,7 @@ export function getPortfolioFilters(projects: PortfolioProject[]): FilterDefinit
     { key: 'documentary', label: 'Documentary' },
     { key: 'motion-graphics', label: 'Motion Graphics' },
     { key: 'talking-head', label: 'Talking Head' },
+    { key: 'explainer', label: 'Explainer Video' },
   ];
 
   return definitions

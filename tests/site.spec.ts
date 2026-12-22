@@ -95,6 +95,30 @@ test.describe('Aureon Visuals Redesign Verification', () => {
     // Zero Google Drive iframes loaded upfront
     await expect(page.locator('iframe')).toHaveCount(0);
 
+    // Verify new logo loads and maintains exact 308:296 aspect ratio across desktop Navbar and Footer
+    const logoRatios = await page.locator('img[src="/logos/aureon-logo.png"]').evaluateAll((els) =>
+      els
+        .map((node) => {
+          const img = node as HTMLImageElement;
+          const rect = img.getBoundingClientRect();
+          return {
+            complete: img.complete,
+            nw: img.naturalWidth,
+            nh: img.naturalHeight,
+            w: rect.width,
+            h: rect.height,
+          };
+        })
+        .filter((item) => item.w > 0 && item.h > 0),
+    );
+    expect(logoRatios.length).toBeGreaterThanOrEqual(2);
+    for (const logo of logoRatios) {
+      expect(logo.complete).toBe(true);
+      expect(logo.nw).toBe(308);
+      expect(logo.nh).toBe(296);
+      expect(Math.abs(logo.w / logo.h - 308 / 296)).toBeLessThan(0.03);
+    }
+
     // Three.js Selected Work 3D Orbit and Footer 3D Emblem canvases mounted
     await expect(page.locator('#work canvas')).toHaveCount(1);
     await expect(page.locator('footer canvas')).toHaveCount(1);
@@ -106,9 +130,9 @@ test.describe('Aureon Visuals Redesign Verification', () => {
     await page.waitForTimeout(450);
 
     const cards = page.locator('#work article.portfolio-flip-item');
-    await expect(cards).toHaveCount(6);
+    await expect(cards).toHaveCount(7);
 
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       const card = cards.nth(i);
       const img = card.locator('img');
       await img.scrollIntoViewIfNeeded();
@@ -120,16 +144,16 @@ test.describe('Aureon Visuals Redesign Verification', () => {
 
       const mediaBox = await card.locator('button[data-cursor="play"]').boundingBox();
       expect(mediaBox).not.toBeNull();
-      if (i < 5) {
-        // Projects 1-5 are 16:9 horizontal
-        expect(mediaBox!.width).toBeGreaterThan(mediaBox!.height);
-      } else {
+      if (i === 5) {
         // Project 6 is 9:16 vertical
         expect(mediaBox!.height).toBeGreaterThan(mediaBox!.width);
+      } else {
+        // Projects 1-5 and 7 are 16:9 horizontal
+        expect(mediaBox!.width).toBeGreaterThan(mediaBox!.height);
       }
     }
 
-    // Verify single-row filter buttons & dynamic counts
+    // Verify single-row filter buttons & dynamic counts including Explainer Video (1)
     const filterTops = await page
       .locator('#work [role="group"] button')
       .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
@@ -137,12 +161,15 @@ test.describe('Aureon Visuals Redesign Verification', () => {
 
     await expect(page.getByRole('heading', { name: /Want to see more\?/i })).toBeVisible();
 
+    await page.getByRole('button', { name: /Explainer Video\s*\(1\)/i }).click();
+    await expect(cards).toHaveCount(1);
+    await expect(cards.first()).toContainText('SaaS & SEO Explainer');
     await page.getByRole('button', { name: /Motion Graphics\s*\(2\)/i }).click();
     await expect(cards).toHaveCount(2);
     await page.getByRole('button', { name: /Talking Head\s*\(2\)/i }).click();
     await expect(cards).toHaveCount(2);
-    await page.getByRole('button', { name: /All Work\s*\(6\)/i }).click();
-    await expect(cards).toHaveCount(6);
+    await page.getByRole('button', { name: /All Work\s*\(7\)/i }).click();
+    await expect(cards).toHaveCount(7);
 
     // Background music toggle + auto-pause/resume sync with Project Viewer
     const soundBtn = page.getByRole('button', { name: /background music/i });
@@ -166,10 +193,10 @@ test.describe('Aureon Visuals Redesign Verification', () => {
     await expect(dialog).toBeHidden();
     await expect(soundBtn).toContainText('Sound · On');
 
-    // Services row expansion
-    const motionBtn = page.getByRole('button', { name: /03 \/ 05.*Motion Graphics/i });
-    await motionBtn.click();
-    await expect(motionBtn).toHaveAttribute('aria-expanded', 'true');
+    // Services row expansion (including new Explainer Videos niche)
+    const explainerServiceBtn = page.getByRole('button', { name: /04 \/ 06.*Explainer Videos/i });
+    await explainerServiceBtn.click();
+    await expect(explainerServiceBtn).toHaveAttribute('aria-expanded', 'true');
 
     // Copy email interaction
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);

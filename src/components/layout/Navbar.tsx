@@ -62,7 +62,10 @@ export function Navbar({ activeSection, mobileOpen, onOpenMobile, mobileTriggerR
               className="flex items-center gap-3 group"
               aria-label="Aureon Visuals home"
             >
-              <AureonLogo className="w-8 h-8 shrink-0 transition-transform duration-300 group-hover:scale-105" />
+              <AureonLogo
+                className="h-8 sm:h-9 w-auto transition-transform duration-300 group-hover:scale-105"
+                decorative
+              />
               <span className="font-sans text-[13px] font-medium tracking-[0.16em] uppercase text-[#F4F4F6]">
                 Aureon <span className="text-[#D4AF37]">Visuals</span>
               </span>
@@ -168,7 +171,7 @@ export function Navbar({ activeSection, mobileOpen, onOpenMobile, mobileTriggerR
                   aria-label="Aureon Visuals top"
                   className="flex items-center justify-center px-1"
                 >
-                  <AureonLogo className="w-6 h-6" />
+                  <AureonLogo className="h-6 w-auto" decorative />
                 </a>
                 <a
                   href="#services"
@@ -216,7 +219,7 @@ export function Navbar({ activeSection, mobileOpen, onOpenMobile, mobileTriggerR
           }`}
           aria-label="Aureon Visuals home"
         >
-          <AureonLogo className="w-8 h-8" />
+          <AureonLogo className="h-8 w-auto" decorative />
           <span className="font-sans text-xs font-medium tracking-[0.16em] uppercase text-[#F4F4F6]">
             Aureon
           </span>

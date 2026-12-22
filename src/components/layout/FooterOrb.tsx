@@ -171,7 +171,7 @@ export function FooterOrb() {
   if (fallback) {
     return (
       <div className="flex h-44 w-44 sm:h-60 sm:w-60 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[#0D0E12]">
-        <AureonLogo className="w-24 h-24 sm:w-32 sm:h-32" />
+        <AureonLogo className="h-24 sm:h-32 w-auto" decorative />
       </div>
     );
   }

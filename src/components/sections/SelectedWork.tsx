@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
-import { Flip, gsap, SplitText, useGSAP } from '../../lib/gsap';
+import { Flip, gsap, ScrollTrigger, SplitText, useGSAP } from '../../lib/gsap';
 import {
   DRIVE_VAULT_URL,
   PORTFOLIO_PROJECTS,
@@ -58,7 +58,10 @@ export function SelectedWork({ onOpenProject }: SelectedWorkProps) {
 
   useGSAP(
     () => {
-      if (reducedMotion || !flipStateRef.current) return;
+      if (reducedMotion || !flipStateRef.current) {
+        ScrollTrigger.refresh();
+        return;
+      }
       const state = flipStateRef.current;
       flipStateRef.current = null;
 
@@ -73,7 +76,11 @@ export function SelectedWork({ onOpenProject }: SelectedWorkProps) {
             { opacity: 0, y: 18 },
             { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' },
           ),
+        onComplete: () => {
+          ScrollTrigger.refresh();
+        },
       });
+      ScrollTrigger.refresh();
     },
     { scope: sectionRef, dependencies: [activeFilter, reducedMotion] },
   );
@@ -165,6 +172,9 @@ export function SelectedWork({ onOpenProject }: SelectedWorkProps) {
     if (hasPortraitSibling && project.id === 5) {
       return 'lg:col-span-9';
     }
+    if (count === 7 && project.id === 7) {
+      return 'lg:col-span-10 lg:col-start-2';
+    }
     return count === 1 ? 'lg:col-span-10 lg:col-start-2' : 'lg:col-span-6';
   };
 
@@ -220,7 +230,9 @@ export function SelectedWork({ onOpenProject }: SelectedWorkProps) {
       >
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6 mb-12 sm:mb-16">
           <div className="flex flex-wrap items-center gap-6">
-            <span className="font-meta text-xs text-[#D4AF37]">Selected Projects · 06 Edits</span>
+            <span className="font-meta text-xs text-[#D4AF37]">
+              Selected Projects · {String(PORTFOLIO_PROJECTS.length).padStart(2, '0')} Edits
+            </span>
             <a
               href={DRIVE_VAULT_URL}
               target="_blank"

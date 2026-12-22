@@ -116,7 +116,7 @@ export function MobileMenu({ open, onClose, returnFocusTo }: MobileMenuProps) {
       {/* Top Pill Header */}
       <div className="frosted-obsidian flex items-center justify-between rounded-full px-4 py-2.5">
         <div className="flex items-center gap-2.5">
-          <AureonLogo className="w-7 h-7" />
+          <AureonLogo className="h-7 w-auto" decorative />
           <span className="font-sans text-xs font-medium tracking-[0.16em] uppercase text-[#F4F4F6]">
             Aureon Visuals
           </span>

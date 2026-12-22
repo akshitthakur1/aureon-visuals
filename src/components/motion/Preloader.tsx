@@ -112,8 +112,8 @@ export function Preloader({ onRevealStart, onComplete }: PreloaderProps) {
       style={{ clipPath: 'inset(0 0 0% 0)' }}
     >
       <div className="flex flex-col items-center gap-5">
-        <div ref={logoRef} className="w-16 h-16 sm:w-20 sm:h-20">
-          <AureonLogo className="w-full h-full" />
+        <div ref={logoRef} className="h-16 sm:h-20 w-auto flex items-center justify-center">
+          <AureonLogo className="h-full w-auto" decorative />
         </div>
 
         <div className="overflow-hidden">
