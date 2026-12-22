@@ -128,7 +128,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   },
   {
     id: 7,
-    title: 'SaaS & SEO Explainer',
+    title: 'Explainer Video',
     orientation: 'landscape',
     width: 1920,
     height: 1080,

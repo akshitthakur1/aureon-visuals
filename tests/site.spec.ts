@@ -163,7 +163,7 @@ test.describe('Aureon Visuals Redesign Verification', () => {
 
     await page.getByRole('button', { name: /Explainer Video\s*\(1\)/i }).click();
     await expect(cards).toHaveCount(1);
-    await expect(cards.first()).toContainText('SaaS & SEO Explainer');
+    await expect(cards.first()).toContainText('Explainer Video');
     await page.getByRole('button', { name: /Motion Graphics\s*\(2\)/i }).click();
     await expect(cards).toHaveCount(2);
     await page.getByRole('button', { name: /Talking Head\s*\(2\)/i }).click();
