@@ -14,6 +14,7 @@ import { SelectedWork } from './components/sections/SelectedWork';
 import { Showreel } from './components/sections/Showreel';
 import { Services } from './components/sections/Services';
 import { Process } from './components/sections/Process';
+import { SoftwareMarquee } from './components/sections/SoftwareMarquee';
 import { Contact } from './components/sections/Contact';
 import { ProjectViewer } from './components/portfolio/ProjectViewer';
 
@@ -125,6 +126,7 @@ function AppContent() {
         <Showreel onOpenProject={(project) => handleOpenProject(project)} />
         <Services />
         <Process />
+        <SoftwareMarquee />
         <Contact />
       </main>
 
